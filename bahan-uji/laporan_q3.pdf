@@ -1,0 +1,49 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 346 >>
+stream
+BT /F2 13 Tf 50 805 Td (LAPORAN KUARTAL III) Tj ET
+0.6 G 50 795 m 545 795 l S
+BT /F1 9 Tf 12 TL 50 788 Td
+(Ringkasan kinerja arsip digital kuartal III.) '
+(Jumlah berkas terdigitalisasi: 12.430) '
+(Tingkat ketersediaan layanan: 99,2%) '
+(Rincian lengkap: https://arsip.biro-arsip.example/q3) '
+ET
+BT /F1 7.5 Tf 0.45 g 50 28 Td (   hal 1/1) Tj ET
+
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Title (LAPORAN KUARTAL III) /Producer (Adhyaksa ThreatLens) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000000711 00000 n 
+0000000847 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+929
+%%EOF

@@ -1,0 +1,70 @@
+Return-Path: <bounce@mailer.203-0-113-47.example>
+Received: from mail-relay.203-0-113-47.example ([203.0.113.47]) by mx.biro-arsip.example; Mon, 23 Nov 2026 10:57:03 +0700
+Authentication-Results: mx.biro-arsip.example; spf=fail (sender IP 203.0.113.47) smtp.mailfrom=kejaksaan-sipp-verifikasi.example; dkim=none; dmarc=fail header.from=kejaksaan-sipp-verifikasi.example
+From: "Layanan Saksi Kejaksaan" <layanan-saksi@kejaksaan-sipp-verifikasi.example>
+Reply-To: <bounce@mailer.203-0-113-47.example>
+To: pegawai@biro-arsip.example
+Subject: [URGENT] Surat Panggilan Saksi - verifikasi 2 JAM
+Date: Mon, 23 Nov 2026 10:57:01 +0700
+Message-ID: <8841.17@mailer.203-0-113-47.example>
+X-Mailer: PHPMailer 5.2 (bulk)
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+
+Yth. Bapak/Ibu,
+
+Anda dipanggil sebagai saksi. Buka lampiran dan verifikasi dalam 2 JAM atau dikenakan sanksi panggilan paksa.
+Login: http://kejaksaan-sipp-verifikasi.example/login lalu masukkan NIP, password, dan kode OTP.
+
+--b1
+Content-Type: application/vnd.ms-word.document.macroEnabled.12; name="surat_panggilan_kejari.docm"
+Content-Disposition: attachment; filename="surat_panggilan_kejari.docm"
+Content-Transfer-Encoding: base64
+
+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
+
+--b1--

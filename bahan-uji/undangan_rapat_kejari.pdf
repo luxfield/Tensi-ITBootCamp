@@ -1,0 +1,45 @@
+%PDF-1.6
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /OpenAction 5 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 6 0 R >> >> /Contents 4 0 R /Annots [7 0 R] >>
+endobj
+4 0 obj
+<< /Length 187 >>
+stream
+BT /F1 12 Tf 14 TL 60 780 Td
+(UNDANGAN RAPAT) '
+() '
+(Rapat koordinasi penanganan perkara, Senin pukul 09.00.) '
+(Konfirmasi kehadiran: http://kejaksaan-sipp-verifikasi.example/rsvp) '
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Action /S /JavaScript /JS (app.launchURL\("http://kejaksaan-sipp-verifikasi.example/rsvp?id=" + this.info.Title, true\);) >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Link /Rect [60 700 400 715] /A << /S /URI /URI (http://kejaksaan-sipp-verifikasi.example/rsvp) >> >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000076 00000 n 
+0000000133 00000 n 
+0000000275 00000 n 
+0000000513 00000 n 
+0000000663 00000 n 
+0000000733 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+875
+%%EOF

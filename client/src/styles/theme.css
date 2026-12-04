@@ -1,0 +1,102 @@
+/* Tema bersama Adhyaksa ThreatLens: langit malam ungu-navy, judul neon cyan, tombol ungu bercahaya, aksen merah maskot.
+   Hanya kelas berawalan .sp- / .nx- dan variabel --nx-*, sehingga aman dipakai berdampingan dengan CSS layar VM. */
+:root{
+  --nx-bg0:#07051c;--nx-bg1:#0d0a2e;--nx-bg2:#161245;--nx-panel:#14103d;--nx-panel2:#1c1752;--nx-line:#2e2878;--nx-line2:#4a3fb0;
+  --nx-tx:#eeeaff;--nx-mu:#a49fd0;--nx-cyan:#45f3ff;--nx-cyan2:#19c7e6;--nx-violet:#7b4dff;--nx-violet2:#a77bff;--nx-pink:#e04dff;
+  --nx-gold:#ffd84d;--nx-red:#ff2d4a;--nx-red2:#c8102e;--nx-ok:#2fe39a;--nx-warn:#ffb340;
+  --nx-font:"Segoe UI",system-ui,-apple-system,sans-serif;--nx-head:"Bahnschrift","Segoe UI Semibold","Segoe UI",system-ui,sans-serif;
+  --nx-ease:cubic-bezier(.2,.8,.2,1)
+}
+
+/* ---------- latar luar angkasa ---------- */
+.sp-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(1200px 600px at 75% -10%,#3b1f9a66,transparent 60%),radial-gradient(900px 500px at 10% 110%,#5b1aa055,transparent 60%),linear-gradient(180deg,var(--nx-bg1),var(--nx-bg0))}
+.sp-stars,.sp-stars::after{position:absolute;inset:-50%;background-image:
+  radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#cfd8ff,transparent),
+  radial-gradient(1.4px 1.4px at 160px 60px,#fff,transparent),radial-gradient(1px 1px at 230px 180px,#b9c6ff,transparent),
+  radial-gradient(1px 1px at 300px 90px,#fff,transparent),radial-gradient(1.3px 1.3px at 370px 220px,#e5d9ff,transparent);
+  background-size:400px 260px;opacity:.55;animation:sp-drift 120s linear infinite}
+.sp-stars::after{content:"";inset:0;background-size:280px 200px;opacity:.6;animation:sp-twinkle 4s ease-in-out infinite alternate}
+.sp-planet{position:absolute;border-radius:50%;filter:blur(.2px)}
+.sp-planet.a{width:230px;height:230px;right:6%;top:9%;background:radial-gradient(circle at 30% 30%,#6c53ff,#2a1784 55%,#120b45 80%);box-shadow:0 0 80px #6c53ff55,inset -24px -18px 40px #0008;animation:sp-float 14s ease-in-out infinite}
+.sp-planet.b{width:120px;height:120px;left:4%;bottom:12%;background:radial-gradient(circle at 35% 30%,#21e0ff,#0d6c8f 60%,#08304a 85%);box-shadow:0 0 60px #21e0ff44,inset -14px -10px 24px #0009;animation:sp-float 18s ease-in-out infinite reverse}
+.sp-planet.c{width:46px;height:46px;left:38%;top:14%;background:radial-gradient(circle at 35% 30%,#ff6b8a,#a3123a 70%);box-shadow:0 0 30px #ff2d4a55;animation:sp-float 10s ease-in-out infinite}
+.sp-shoot{position:absolute;width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,#8fe9ff88,transparent);transform:rotate(-35deg);opacity:0;filter:drop-shadow(0 0 6px #8fe9ff)}
+.sp-shoot:nth-child(1){top:12%;left:70%;animation:sp-shoot 7s 1s linear infinite}
+.sp-shoot:nth-child(2){top:35%;left:95%;animation:sp-shoot 9s 3.5s linear infinite}
+.sp-shoot:nth-child(3){top:5%;left:45%;animation:sp-shoot 11s 6s linear infinite}
+.sp-shoot:nth-child(4){top:55%;left:85%;animation:sp-shoot 13s 8s linear infinite}
+.sp-grid{position:absolute;left:-10%;right:-10%;bottom:-2px;height:38vh;background:
+  linear-gradient(transparent 0,#0d0a2e 95%),repeating-linear-gradient(90deg,#7b4dff22 0 1px,transparent 1px 70px),repeating-linear-gradient(0deg,#7b4dff22 0 1px,transparent 1px 40px);
+  transform:perspective(500px) rotateX(55deg);transform-origin:bottom;opacity:.7}
+@keyframes sp-drift{to{transform:translate(200px,130px)}}
+@keyframes sp-twinkle{from{opacity:.25}to{opacity:.8}}
+@keyframes sp-float{50%{transform:translateY(-14px)}}
+@keyframes sp-shoot{0%{opacity:0;transform:rotate(-35deg) translateX(0)}3%{opacity:1}12%{opacity:0;transform:rotate(-35deg) translateX(-520px)}100%{opacity:0;transform:rotate(-35deg) translateX(-520px)}}
+
+/* ---------- tipografi neon ---------- */
+.nx-title{font-family:var(--nx-head);color:var(--nx-cyan);text-shadow:0 0 6px #45f3ffaa,0 0 22px #45f3ff55;letter-spacing:.01em}
+.nx-kicker{font:700 11px/1 var(--nx-font);letter-spacing:.32em;text-transform:uppercase;color:var(--nx-violet2)}
+
+/* ---------- tombol ---------- */
+.nx-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;border-radius:999px;cursor:pointer;
+  font:700 13.5px/1.1 var(--nx-font);color:#fff;text-decoration:none;white-space:nowrap;overflow:hidden;isolation:isolate;
+  background:linear-gradient(135deg,#5b2fe0,#8b45ff);border:2px solid var(--nx-gold);box-shadow:0 0 0 0 #ffd84d00,0 6px 22px #7b4dff66;
+  transition:transform .25s var(--nx-ease),box-shadow .25s var(--nx-ease),filter .25s}
+.nx-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s var(--nx-ease)}
+.nx-btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 4px #ffd84d33,0 10px 30px #8b45ffaa;text-decoration:none;color:#fff}
+.nx-btn:hover::before{transform:translateX(120%)}
+.nx-btn:active{transform:translateY(0) scale(.97)}
+.nx-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;filter:grayscale(.4)}
+.nx-btn.ghost{background:#ffffff08;border-color:var(--nx-line2);box-shadow:none}
+.nx-btn.ghost:hover{border-color:var(--nx-cyan);box-shadow:0 0 18px #45f3ff44;background:#45f3ff12}
+.nx-btn.red{background:linear-gradient(135deg,#c8102e,#ff2d4a);border-color:#ff9aa9;box-shadow:0 6px 22px #ff2d4a66}
+.nx-btn.ok{background:linear-gradient(135deg,#0d9a6a,#2fe39a);border-color:#a8ffd9;box-shadow:0 6px 22px #2fe39a55}
+.nx-btn.lg{padding:15px 42px;font-size:17px;letter-spacing:.04em}
+.nx-btn.sm{padding:6px 14px;font-size:12.5px;border-width:1.5px}
+.nx-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--nx-ease)}
+.nx-btn:hover svg{transform:translateX(3px)}
+
+/* ---------- modal notifikasi ---------- */
+.nx-modal-wrap{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:#05031acc;backdrop-filter:blur(6px);animation:nx-fade .25s ease-out}
+.nx-modal{position:relative;width:min(440px,92vw);padding:30px 28px 24px;border-radius:22px;text-align:center;color:var(--nx-tx);font-family:var(--nx-font);
+  background:linear-gradient(160deg,#1d1760,#120e3c);border:1.5px solid var(--nx-line2);box-shadow:0 0 0 1px #ffffff0a inset,0 30px 80px #000a,0 0 60px #7b4dff44;animation:nx-pop .45s var(--nx-ease)}
+.nx-modal.ok{border-color:#2fe39a99;box-shadow:0 30px 80px #000a,0 0 60px #2fe39a33}
+.nx-modal.warn{border-color:#ff7a3daa;box-shadow:0 30px 80px #000a,0 0 60px #ff4d3d44}
+.nx-modal.fail{border-color:#ff2d4aaa;box-shadow:0 30px 80px #000a,0 0 60px #ff2d4a44;animation:nx-pop .45s var(--nx-ease),nx-shake .5s .1s}
+.nx-modal-ic{width:76px;height:76px;margin:-66px auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--nx-bg1);border:3px solid var(--nx-violet)}
+.nx-modal.ok .nx-modal-ic{border-color:var(--nx-ok);box-shadow:0 0 30px #2fe39a77}.nx-modal.warn .nx-modal-ic{border-color:var(--nx-red);background:#3a0616;box-shadow:0 0 30px #ff2d4a99;animation:nx-pulse 1.4s infinite}.nx-modal.fail .nx-modal-ic{border-color:var(--nx-red);box-shadow:0 0 30px #ff2d4a77}
+.nx-modal-ic svg{width:40px;height:40px;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.nx-modal.ok .nx-modal-ic svg{stroke:var(--nx-ok)}.nx-modal.fail .nx-modal-ic svg,.nx-modal.warn .nx-modal-ic svg{stroke:var(--nx-red)}.nx-modal.info .nx-modal-ic svg{stroke:var(--nx-cyan)}
+.nx-modal-ic path{stroke-dasharray:60;stroke-dashoffset:60;animation:nx-draw .6s .25s forwards}
+.nx-modal h3{margin:4px 0 8px;font:700 20px/1.25 var(--nx-head);color:#fff}
+.nx-modal p{margin:0 0 18px;color:#cbc6f0;font-size:14px;line-height:1.55}
+.nx-modal .nx-modal-act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.nx-modal img{position:absolute;right:-26px;bottom:-22px;width:86px;transform:rotate(8deg);filter:drop-shadow(0 8px 16px #0009);animation:nx-peek .6s .2s var(--nx-ease) both}
+@keyframes nx-fade{from{opacity:0}}
+@keyframes nx-pop{from{opacity:0;transform:translateY(24px) scale(.9)}}
+@keyframes nx-shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes nx-draw{to{stroke-dashoffset:0}}
+@keyframes nx-peek{from{opacity:0;transform:translate(30px,30px) rotate(30deg)}}
+
+/* ---------- progres pemeriksaan ---------- */
+.nx-prog{position:fixed;left:50%;top:84px;z-index:99000;width:min(520px,92vw);transform:translateX(-50%);padding:16px 18px;border-radius:16px;
+  background:#120e3cf2;border:1px solid var(--nx-line2);box-shadow:0 20px 50px #000a,0 0 40px #7b4dff33;color:var(--nx-tx);font:13px/1.4 var(--nx-font);animation:nx-drop .35s var(--nx-ease)}
+.nx-prog-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.nx-prog-h b{font-size:14.5px}.nx-prog-h span{margin-left:auto;font:700 15px var(--nx-head);color:var(--nx-cyan)}
+.nx-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid #ffffff22;border-top-color:var(--nx-cyan);animation:nx-rot .8s linear infinite}
+.nx-bar{height:10px;border-radius:999px;background:#ffffff10;overflow:hidden;position:relative}
+.nx-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--nx-violet),var(--nx-pink),var(--nx-cyan));background-size:200% 100%;transition:width .35s var(--nx-ease);animation:nx-flow 1.6s linear infinite;box-shadow:0 0 12px #45f3ff88}
+.nx-steps{display:flex;flex-direction:column;gap:4px;margin:12px 0 0;padding:0;list-style:none}
+.nx-steps li{display:flex;align-items:center;gap:8px;color:var(--nx-mu);transition:color .2s}
+.nx-steps li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid currentColor;flex:none}
+.nx-steps li.now{color:#fff}.nx-steps li.now::before{border-color:var(--nx-cyan);box-shadow:0 0 8px var(--nx-cyan);animation:nx-pulse 1s infinite}
+.nx-steps li.done{color:var(--nx-ok)}.nx-steps li.done::before{background:var(--nx-ok);border-color:var(--nx-ok)}
+@keyframes nx-drop{from{opacity:0;transform:translate(-50%,-16px)}}
+@keyframes nx-rot{to{transform:rotate(360deg)}}
+@keyframes nx-flow{to{background-position:-200% 0}}
+@keyframes nx-pulse{50%{transform:scale(1.35)}}
+
+@media (prefers-reduced-motion:reduce){
+  .sp-stars,.sp-stars::after,.sp-planet,.sp-shoot{animation:none!important}
+}
