@@ -4,7 +4,7 @@ import { analyze, analyzePasted } from "../analysis/index.js";
 import { intelFinding, classifyIoc, addIntel } from "../analysis/intel.js";
 import { proposeResponses } from "./playbook.js";
 import { sendActiveResponse } from "./wazuhApi.js";
-import { reportText, cleanDocText, cleanDocPdf } from "./report.js";
+import { reportPreview, cleanDocText, cleanDocPdf } from "./report.js";
 import { orchestrate } from "./hermes.js";
 import { norm } from "../../shared/scoring.js";
 import { sourceByKey } from "../../shared/sources.js";
@@ -89,7 +89,7 @@ export function getState(id, { withReport = true } = {}) {
     audit: all("SELECT actor, message, created_at AS at FROM audit_log WHERE case_id = ? ORDER BY id", c.id),
     exports: all("SELECT DISTINCT kind FROM exports WHERE case_id = ?", c.id).map(r => r.kind)
   };
-  if (withReport) st.report = reportText(st);
+  if (withReport) st.brief = reportPreview(st);
   return st;
 }
 

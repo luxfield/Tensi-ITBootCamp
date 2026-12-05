@@ -1,45 +1,11 @@
 // Laporan investigasi (teks, JSON, PDF) dan dokumen bersih CDR.
 import { makePdf } from "../../shared/pdf.js";
-import { officialReportPdf } from "./reportPdf.js";
-import { sourceByKey } from "../../shared/sources.js";
+import { officialReportPdf, reportBrief } from "./reportPdf.js";
 import { aiLabel } from "./ai.js";
 import { nowTs } from "../db/index.js";
 
 const PLATFORM = "Adhyaksa ThreatLens";
 export const finalVerdict = st => st.case.verdict === "auto" ? (st.risk ? st.risk.level : "-") : st.case.verdict;
-const title = s => sourceByKey[s]?.title || s;
-
-export function reportText(st) {
-  const r = st.risk;
-  if (!r) return "";
-  const c = st.case;
-  const L = [
-    `# Laporan Investigasi ${PLATFORM} — ${c.code}${c.title ? ": " + c.title : ""}`,
-    `Organisasi: ${c.org}`,
-    `Dibuat: ${nowTs()} oleh Hermes Agent (${aiLabel()}), ditinjau petugas${c.approver ? ": " + c.approver : ""}`, "",
-    "## Ringkasan",
-    c.summary || "",
-    `Skor risiko ${r.score}/100 — ${r.level}. Verdict final petugas: **${finalVerdict(st)}**.`,
-    c.note ? `Catatan petugas: ${c.note}` : "", "",
-    "## Bukti yang dianalisis"
-  ];
-  st.artifacts.forEach(a => L.push(`- ${a.parentId ? "  ↳ " : ""}${a.name} — ${a.kindLabel}, ${a.size} byte, ${a.verdict.toUpperCase()}${a.kind.endsWith("-list") ? "" : ` (sha256 ${a.sha256})`}`));
-  L.push("", "## Temuan");
-  st.evidence.forEach(e => L.push(`- [${e.result.toUpperCase()}] ${e.indicator} — ${e.detail} (sumber: ${title(e.source)}; ${e.reference}; ${e.timestamp})`));
-  L.push("", "## IOC terkorelasi", ...(r.corr.length ? r.corr.map(x => `- ${x.ioc}: ${x.sources.map(title).join(", ")}`) : ["- (tidak ada)"]));
-  L.push("", "## Netralisasi file (CDR)");
-  const cd = st.artifacts.filter(a => a.cdr?.job);
-  L.push(...(cd.length ? cd.map(a => `- ${a.name}: ${a.cdr.job.status === "clean"
-    ? "BERSIH (dokumen ber-watermark diterbitkan) — " + a.cdr.job.removed.filter(x => x[1] === "dihapus" || x[1] === "di-defang").map(x => `${x[0]} [${x[1]}]`).join("; ")
-    : "KARANTINA — " + a.cdr.job.reason} (${a.cdr.job.at})`) : ["- (belum ada file yang dinetralkan)"]));
-  L.push("", "## Active Response (butuh otorisasi petugas)");
-  L.push(...(st.responses.length ? st.responses.map(x => {
-    const d = st.decisions[x.id];
-    return `- ${x.action} — ${!d ? "menunggu keputusan" : d.decision === "approve" ? `DISETUJUI oleh ${d.authorizedBy} → ${x.cmd}. ${d.dispatch}` : `DITOLAK oleh ${d.authorizedBy}`}`;
-  }) : ["- (tidak ada usulan: belum ada indikator malicious/suspicious)"]));
-  L.push("", "## Audit trail", ...st.audit.map(a => `- ${a.at} [${a.actor}] ${a.message}`));
-  return L.filter((l, i, arr) => !(l === "" && arr[i - 1] === "")).join("\n");
-}
 
 export function reportJSON(st) {
   const r = st.risk, c = st.case;
@@ -60,16 +26,20 @@ export function reportJSON(st) {
   };
 }
 
-export function reportPdf(st) {
+/** Identitas kop surat (bisa diatur lewat .env). */
+const reportMeta = st => {
   const e = process.env;
-  return officialReportPdf(st, {
+  return {
     org: e.ORG_NAME || st.case.org || "Tim SOC",
     unit: e.ORG_UNIT || "Unit Respons Insiden Siber",
     address: e.ORG_ADDRESS || "Security Operations Center (SOC)",
     city: e.ORG_CITY || "",
     ai: aiLabel(), now: nowTs()
-  });
-}
+  };
+};
+export const reportPdf = st => officialReportPdf(st, reportMeta(st));
+/** Ringkasan laporan untuk pratinjau di halaman Laporan (isi sama dengan PDF). */
+export const reportPreview = st => (st.risk ? reportBrief(st, reportMeta(st)) : null);
 
 export function cleanDocText(a, plan, code) {
   return [

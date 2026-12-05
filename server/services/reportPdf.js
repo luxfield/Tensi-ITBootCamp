@@ -125,6 +125,76 @@ function makeDoc(head) {
   return d;
 }
 
+
+/**
+ * Ringkasan laporan dalam bahasa sederhana. Dipakai PDF dan pratinjau di halaman Laporan,
+ * jadi yang dilihat di layar sama dengan yang diunduh.
+ */
+export function reportBrief(st, meta) {
+  const c = st.case, r = st.risk;
+  const t0 = parseTs(meta.now) || { y: new Date().getFullYear(), mo: new Date().getMonth() + 1 };
+  const nomor = `LHI/${c.code}/${ROMAN[t0.mo - 1]}/${t0.y}`;
+  const rv = riskVerdict(r);
+  const vk = rv ? rv.key : "none";
+  const finalV = c.verdict === "auto" ? (r ? r.level : "-") : c.verdict;
+  const evidence = st.evidence.slice().sort((a, b) => RANK[b.result] - RANK[a.result] || b.severity - a.severity);
+  const flagged = evidence.filter(e => e.result === "malicious" || e.result === "suspicious").length;
+
+  // ---- I. Ringkasan untuk pimpinan (bahasa sederhana) ----
+  const approved = st.responses.filter(x => st.decisions[x.id]?.decision === "approve");
+  const pendingR = st.responses.filter(x => !st.decisions[x.id]);
+  const cleaned = st.artifacts.filter(a => a.cdr?.job);
+  const worst = evidence.filter(e => e.result === "malicious").slice(0, 3);
+  const bahaya = !rv ? "Belum bisa dinilai karena analisis belum dijalankan." : `${rv.label} (skor ${r.score} dari 100). ${rv.text}`;
+  // fakta sederhana dari bukti: berapa alamat penyerang, berkas berbahaya, perangkat terkena, dll.
+  const bad = evidence.filter(e => e.result === "malicious" || e.result === "suspicious");
+  const cnt = re => new Set(bad.filter(e => re.test(e.type)).map(e => e.indicator)).size;
+  const hosts = [...new Set(bad.map(e => e.host).filter(h => h && h !== "-"))];
+  const fakta = [
+    cnt(/^(domain|ip|url)$/) && cnt(/^(domain|ip|url)$/) + " alamat situs/IP milik penyerang",
+    cnt(/^(hash|file|macro)/) && cnt(/^(hash|file|macro)/) + " berkas berbahaya",
+    cnt(/^email/) && "email palsu (pengirim menyamar)",
+    cnt(/^usb/) && "perangkat USB berbahaya",
+    hosts.length && hosts.length + " komputer terkena (" + hosts.join(", ") + ")"
+  ].filter(Boolean);
+  const terjadi = [
+    c.summary || (flagged ? "Ditemukan tanda-tanda serangan siber pada bukti yang diperiksa." : "Tidak ditemukan tanda serangan pada bukti yang diperiksa."),
+    `Dari ${evidence.length} hal yang diperiksa, ${flagged} menunjukkan tanda serangan.${fakta.length ? " Yang ditemukan: " + fakta.join(", ") + "." : ""} Rinciannya ada di Lampiran B.`
+  ];
+  const plain = x => x.action.replace(/\s*\([^)]*\)/g, "").replace(/\s+di DNS$/i, "").trim();
+  const dilakukan = [
+    `Bukti dikumpulkan dan diperiksa: ${st.artifacts.length} berkas/data.`,
+    ...approved.map(x => "Disetujui dan dijalankan: " + plain(x) + "."),
+    ...cleaned.map(a => a.cdr.job.status === "clean" ? `Dokumen ${a.name} dibersihkan dari kode berbahaya.` : `Dokumen ${a.name} dikarantina.`)
+  ];
+  const keputusan = [
+    ...pendingR.map(x => "Menunggu persetujuan: " + plain(x) + "."),
+    ...(vk === "risk" ? ["Mengizinkan perangkat yang terkena dicabut dari jaringan sampai bersih.", "Meminta pegawai mengganti password akun yang dipakai di perangkat tersebut.", "Mengedarkan imbauan kepada pegawai tentang modus serangan ini."]
+      : vk === "watch" ? ["Menyetujui pemantauan tambahan selama 7 hari."]
+      : vk === "unknown" ? ["Meminta tim melengkapi bukti sebelum kasus ditutup."] : ["Tidak ada keputusan khusus yang diperlukan. Kasus dapat ditutup."])
+  ];
+  const pending = st.responses.filter(x => !st.decisions[x.id]).length;
+  const rec = !r ? ["Jalankan analisis Hermes sebelum laporan ini dipakai sebagai dasar keputusan."]
+    : vk === "risk" ? [
+      "Putuskan perangkat yang terdampak dari jaringan sampai pembersihan selesai.",
+      "Blokir domain, alamat IP, dan hash berbahaya di firewall, proxy, server email, dan antivirus.",
+      "Ganti password semua akun yang pernah dipakai di perangkat terdampak.",
+      "Periksa komputer lain untuk indikator yang sama.",
+      "Sampaikan modus serangan ini kepada pegawai agar tidak terulang."]
+    : vk === "watch" ? [
+      "Pantau perangkat dan akun terkait selama 7 hari ke depan.",
+      "Masukkan indikator mencurigakan ke daftar pantau SIEM.",
+      "Lengkapi bukti bila ada, lalu analisis ulang."]
+    : vk === "unknown" ? [
+      "Jangan dulu menyatakan aman: sebagian bukti tidak dikenali sistem.",
+      "Tambahkan bukti lain (log, email asli, hasil sandbox), lalu analisis ulang."]
+    : ["Tidak perlu tindakan pemulihan. Simpan bukti dan laporan ini sebagai arsip."];
+  if (pending) rec.push(`Masih ada ${pending} usulan tindakan yang belum diputuskan.`);
+  return { nomor, verdict: rv, score: r ? r.score : null, level: r ? r.level : null, finalV, evidence, flagged,
+    terjadi, bahaya, dilakukan, keputusan, rec, org: meta.org, unit: meta.unit, address: meta.address, city: meta.city,
+    tanggal: tanggal(meta.now), code: c.code, title: c.title, approver: c.approver };
+}
+
 /** @param st state kasus  @param meta { org, unit, address, city, ai, now } */
 export function officialReportPdf(st, meta) {
   const c = st.case, r = st.risk;
@@ -244,42 +314,8 @@ export function officialReportPdf(st, meta) {
   d.center(L, R, d.y - 18, "Nomor: " + nomor, { size: 9.5 });
   d.y -= 40;
 
-  const evidence = st.evidence.slice().sort((a, b) => RANK[b.result] - RANK[a.result] || b.severity - a.severity);
-  const flagged = evidence.filter(e => e.result === "malicious" || e.result === "suspicious").length;
-
-  // ---- I. Ringkasan untuk pimpinan (bahasa sederhana) ----
-  const approved = st.responses.filter(x => st.decisions[x.id]?.decision === "approve");
-  const pendingR = st.responses.filter(x => !st.decisions[x.id]);
-  const cleaned = st.artifacts.filter(a => a.cdr?.job);
-  const worst = evidence.filter(e => e.result === "malicious").slice(0, 3);
-  const bahaya = !rv ? "Belum bisa dinilai karena analisis belum dijalankan." : `${rv.label} (skor ${r.score} dari 100). ${rv.text}`;
-  // fakta sederhana dari bukti: berapa alamat penyerang, berkas berbahaya, perangkat terkena, dll.
-  const bad = evidence.filter(e => e.result === "malicious" || e.result === "suspicious");
-  const cnt = re => new Set(bad.filter(e => re.test(e.type)).map(e => e.indicator)).size;
-  const hosts = [...new Set(bad.map(e => e.host).filter(h => h && h !== "-"))];
-  const fakta = [
-    cnt(/^(domain|ip|url)$/) && cnt(/^(domain|ip|url)$/) + " alamat situs/IP milik penyerang",
-    cnt(/^(hash|file|macro)/) && cnt(/^(hash|file|macro)/) + " berkas berbahaya",
-    cnt(/^email/) && "email palsu (pengirim menyamar)",
-    cnt(/^usb/) && "perangkat USB berbahaya",
-    hosts.length && hosts.length + " komputer terkena (" + hosts.join(", ") + ")"
-  ].filter(Boolean);
-  const terjadi = [
-    c.summary || (flagged ? "Ditemukan tanda-tanda serangan siber pada bukti yang diperiksa." : "Tidak ditemukan tanda serangan pada bukti yang diperiksa."),
-    `Dari ${evidence.length} hal yang diperiksa, ${flagged} menunjukkan tanda serangan.${fakta.length ? " Yang ditemukan: " + fakta.join(", ") + "." : ""} Rinciannya ada di Lampiran B.`
-  ];
-  const plain = x => x.action.replace(/\s*\([^)]*\)/g, "").replace(/\s+di DNS$/i, "").trim();
-  const dilakukan = [
-    `Bukti dikumpulkan dan diperiksa: ${st.artifacts.length} berkas/data.`,
-    ...approved.map(x => "Disetujui dan dijalankan: " + plain(x) + "."),
-    ...cleaned.map(a => a.cdr.job.status === "clean" ? `Dokumen ${a.name} dibersihkan dari kode berbahaya.` : `Dokumen ${a.name} dikarantina.`)
-  ];
-  const keputusan = [
-    ...pendingR.map(x => "Menunggu persetujuan: " + plain(x) + "."),
-    ...(vk === "risk" ? ["Mengizinkan perangkat yang terkena dicabut dari jaringan sampai bersih.", "Meminta pegawai mengganti password akun yang dipakai di perangkat tersebut.", "Mengedarkan imbauan kepada pegawai tentang modus serangan ini."]
-      : vk === "watch" ? ["Menyetujui pemantauan tambahan selama 7 hari."]
-      : vk === "unknown" ? ["Meminta tim melengkapi bukti sebelum kasus ditutup."] : ["Tidak ada keputusan khusus yang diperlukan. Kasus dapat ditutup."])
-  ];
+  const B = reportBrief(st, meta);
+  const { evidence, flagged, terjadi, bahaya, dilakukan, keputusan } = B;
   section("I", "Ringkasan untuk pimpinan");
   para("Bagian ini merangkum isi laporan dalam bahasa sederhana. Rincian teknis ada di bagian berikutnya sebagai lampiran.", { size: 8.5, f: "I", color: MUTED, justify: false });
   const lead = (label, body) => {
@@ -373,23 +409,7 @@ export function officialReportPdf(st, meta) {
   para(r ? `Berdasarkan ${evidence.length} temuan dari ${st.artifacts.length} barang bukti, kesimpulannya ${rv.label} (skor ${r.score} dari 100). ${rv.text} Kesimpulan akhir petugas: ${finalV}.`
     : "Analisis Hermes belum dijalankan, sehingga belum ada kesimpulan risiko.");
   if (c.note) para("Catatan petugas: " + c.note, { f: "I" });
-  const pending = st.responses.filter(x => !st.decisions[x.id]).length;
-  const rec = !r ? ["Jalankan analisis Hermes sebelum laporan ini dipakai sebagai dasar keputusan."]
-    : vk === "risk" ? [
-      "Putuskan perangkat yang terdampak dari jaringan sampai pembersihan selesai.",
-      "Blokir domain, alamat IP, dan hash berbahaya di firewall, proxy, server email, dan antivirus.",
-      "Ganti password semua akun yang pernah dipakai di perangkat terdampak.",
-      "Periksa komputer lain untuk indikator yang sama.",
-      "Sampaikan modus serangan ini kepada pegawai agar tidak terulang."]
-    : vk === "watch" ? [
-      "Pantau perangkat dan akun terkait selama 7 hari ke depan.",
-      "Masukkan indikator mencurigakan ke daftar pantau SIEM.",
-      "Lengkapi bukti bila ada, lalu analisis ulang."]
-    : vk === "unknown" ? [
-      "Jangan dulu menyatakan aman: sebagian bukti tidak dikenali sistem.",
-      "Tambahkan bukti lain (log, email asli, hasil sandbox), lalu analisis ulang."]
-    : ["Tidak perlu tindakan pemulihan. Simpan bukti dan laporan ini sebagai arsip."];
-  if (pending) rec.push(`Masih ada ${pending} usulan tindakan yang belum diputuskan.`);
+  const rec = B.rec;
   d.ensure(30 + rec.reduce((a, t) => a + wrap(t, "R", 9.5, CW - 22).length * 13.5 + 2, 0));
   d.text(L, d.y - 9.5, "Rekomendasi:", { f: "B" }); d.y -= 16;
   bullets(rec, { numbered: true });
