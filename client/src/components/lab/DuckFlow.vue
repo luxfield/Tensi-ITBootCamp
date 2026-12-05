@@ -86,7 +86,7 @@ const STEPS = [
     art: '<rect x="18" y="8" width="62" height="42" rx="3" fill="#012456" stroke="#9aa6bb" stroke-dasharray="4 3" opacity=".75"/><text x="26" y="26" font-size="10" fill="#e8edf6" font-family="monospace">&gt;_</text><rect x="26" y="32" width="40" height="3" fill="#56627a"/><rect x="26" y="38" width="28" height="3" fill="#56627a"/><g transform="translate(88 18)"><path d="M0 12c6-10 22-10 28 0-6 10-22 10-28 0z" fill="none" stroke="#ff6b70" stroke-width="2.5"/><circle cx="14" cy="12" r="4" fill="#ff6b70"/><path d="M2 24L26 0" stroke="#ff6b70" stroke-width="2.5"/></g>',
     what: "Perintah yang diketik membuka PowerShell (alat bawaan Windows) dalam mode tersembunyi, dengan isi perintah yang disamarkan (di-encode) agar sulit dibaca. Layar terlihat normal, padahal program jahat sudah berjalan.",
     like: "Seperti pencuri yang masuk saat lampu dimatikan: ada di dalam rumah, tapi tidak terlihat.",
-    stop: "Aktifkan ASR (Attack Surface Reduction) di Microsoft Defender. Perintah PowerShell yang disamarkan atau tersembunyi akan diblokir.",
+    stop: "Di Tensi, tab Kontrol USB, nyalakan “Blokir PowerShell tersembunyi”. Perintah PowerShell yang disamarkan atau disembunyikan akan diblokir.",
     mitre: "T1059.001 · T1027", detect: "Sysmon EID 1: powershell.exe -enc dengan parent explorer.exe; Defender 1121 jika diblokir ASR."
   },
   {
@@ -95,8 +95,8 @@ const STEPS = [
     art: LAPTOP + '<path d="M58 25h22" stroke="#ff6b70" stroke-width="2.5" stroke-dasharray="4 3"/><path d="M76 20l6 5-6 5" fill="none" stroke="#ff6b70" stroke-width="2.5"/><rect x="88" y="8" width="26" height="40" rx="3" fill="#3a1b22" stroke="#ff6b70"/><circle cx="101" cy="22" r="7" fill="#e8edf6"/><circle cx="98.5" cy="21" r="1.8" fill="#3a1b22"/><circle cx="103.5" cy="21" r="1.8" fill="#3a1b22"/><rect x="97" y="28" width="8" height="4" fill="#e8edf6"/><rect x="92" y="38" width="18" height="3" fill="#ff6b70"/>',
     what: `Program tersembunyi menghubungi server milik penyerang (${DOM}, ${IP}) lalu mengunduh malware berikutnya, misalnya untuk mencuri password atau mengendalikan komputer dari jauh. Alamat yang sama juga muncul di email phishing "Surat Panggilan", sehingga keduanya bisa dihubungkan.`,
     like: "Seperti pencuri yang sudah di dalam rumah lalu menelepon komplotannya untuk membawa peralatan.",
-    stop: "Blokir alamat penyerang di firewall/DNS lewat Active Response ThreatLens, isolasi komputer dari jaringan, cabut perangkat, lalu ganti password pengguna.",
-    mitre: "T1071.001 · T1105", detect: "Sysmon EID 22 (DNS) & EID 3 (koneksi) → alert Wazuh → Hermes mengorelasikan dengan IOC email/threat intel."
+    stop: "Blokir alamat penyerang lewat usulan tindakan di ThreatLens, putuskan komputer dari jaringan, cabut flashdisk, lalu ganti password pengguna.",
+    mitre: "T1071.001 · T1105", detect: "Sysmon EID 22 (DNS) & EID 3 (koneksi) → alert Wazuh → AI ThreatLens mencocokkannya dengan jejak dari email dan daftar ancaman."
   }
 ];
 const LABEL = { idle: "belum terjadi", done: "terjadi", blocked: "dihentikan", skip: "tidak terjadi" };

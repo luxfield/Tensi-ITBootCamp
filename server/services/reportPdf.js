@@ -174,7 +174,7 @@ export function reportBrief(st, meta) {
       : vk === "unknown" ? ["Meminta tim melengkapi bukti sebelum kasus ditutup."] : ["Tidak ada keputusan khusus yang diperlukan. Kasus dapat ditutup."])
   ];
   const pending = st.responses.filter(x => !st.decisions[x.id]).length;
-  const rec = !r ? ["Jalankan analisis Hermes sebelum laporan ini dipakai sebagai dasar keputusan."]
+  const rec = !r ? ["Jalankan analisis AI sebelum laporan ini dipakai sebagai dasar keputusan."]
     : vk === "risk" ? [
       "Putuskan perangkat yang terdampak dari jaringan sampai pembersihan selesai.",
       "Blokir domain, alamat IP, dan hash berbahaya di firewall, proxy, server email, dan antivirus.",
@@ -347,7 +347,7 @@ export function officialReportPdf(st, meta) {
     ["Tanggal laporan", tanggalJam(meta.now)],
     ["Unit pelaksana", `${meta.unit}, ${meta.org}`],
     ["Analis pemeriksa", c.approver || "(belum diisi)"],
-    ["Alat bantu analisis", `Adhyaksa ThreatLens, Hermes Agent (${meta.ai})`],
+    ["Alat bantu analisis", `Adhyaksa ThreatLens dengan AI (${meta.ai})`],
     ["Klasifikasi", "RAHASIA, hanya untuk keperluan dinas"]
   ]);
 
@@ -407,7 +407,7 @@ export function officialReportPdf(st, meta) {
 
   section("IX", "Kesimpulan dan rekomendasi");
   para(r ? `Berdasarkan ${evidence.length} temuan dari ${st.artifacts.length} barang bukti, kesimpulannya ${rv.label} (skor ${r.score} dari 100). ${rv.text} Kesimpulan akhir petugas: ${finalV}.`
-    : "Analisis Hermes belum dijalankan, sehingga belum ada kesimpulan risiko.");
+    : "Analisis AI belum dijalankan, sehingga belum ada kesimpulan risiko.");
   if (c.note) para("Catatan petugas: " + c.note, { f: "I" });
   const rec = B.rec;
   d.ensure(30 + rec.reduce((a, t) => a + wrap(t, "R", 9.5, CW - 22).length * 13.5 + 2, 0));
@@ -436,7 +436,7 @@ export function officialReportPdf(st, meta) {
   } else d.text(xR, sy, "(...................................................)");
   d.text(xR, sy - 13, "NIP. ...........................................", { color: MUTED });
   d.y = sy - 34;
-  para(`Laporan disusun dari hasil analisis otomatis Hermes Agent (${meta.ai}) yang telah ditinjau petugas. Keasliannya dapat dicek dengan nomor kasus ${c.code} di Adhyaksa ThreatLens.`, { f: "I", size: 7.5, color: MUTED, justify: false });
+  para(`Laporan disusun dari hasil analisis AI (${meta.ai}) yang telah ditinjau petugas. Keasliannya dapat dicek dengan nomor kasus ${c.code} di Adhyaksa ThreatLens.`, { f: "I", size: 7.5, color: MUTED, justify: false });
 
   // ---- footer + watermark di setiap halaman ----
   const total = d.pages.length;

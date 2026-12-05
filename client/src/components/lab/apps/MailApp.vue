@@ -85,7 +85,7 @@ MIME-Version: 1.0</pre>
                 </div>
                 <div v-if="cur.id === 1 && zm.prefs.warnExt" class="z-warn">⚠ Email ini gagal SPF/DMARC dan berasal dari luar organisasi. Kemungkinan phishing.</div>
               </div>
-              <div class="z-body"><template v-for="(p, i) in bodyParts" :key="i"><a v-if="p.url" class="z-link" :title="p.text" @click="toast('Tautan phishing - jangan dibuka. Catat domainnya sebagai IOC.')">{{ p.text }}</a><template v-else>{{ p.text }}</template></template></div>
+              <div class="z-body"><template v-for="(p, i) in bodyParts" :key="i"><a v-if="p.url" class="z-link" :title="p.text" @click="toast('Ini tautan phishing, jangan dibuka. Catat nama domainnya untuk kuis temuan.')">{{ p.text }}</a><template v-else>{{ p.text }}</template></template></div>
             </template>
           </div>
         </div>

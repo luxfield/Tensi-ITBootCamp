@@ -1,18 +1,18 @@
 <template>
   <dialog ref="dlg" @close="$emit('update:open', false)">
     <form method="dialog" @submit.prevent>
-      <h3>Koneksi AI untuk Hermes</h3>
+      <h3>Koneksi AI</h3>
       <label>Penyedia
         <select v-model="f.provider" @change="applyPreset">
-          <option value="none">&#x2014; Mesin aturan lokal &#x2014;</option>
+          <option value="none">Tanpa AI (aturan bawaan)</option>
           <option v-for="(p, k) in presets" :key="k" :value="k">{{ p.label }}</option>
         </select>
       </label>
       <label>Base URL <input v-model="f.baseUrl" placeholder="https://&#x2026;"></label>
       <label>Model <input v-model="f.model"></label>
       <label>API key <input v-model="f.apiKey" type="password" autocomplete="off" :placeholder="hasKey ? 'tersimpan di server (kosongkan = tidak diubah)' : 'disimpan di database server lokal'"></label>
-      <label class="chk"><input v-model="f.enabled" type="checkbox"> Aktifkan LLM (nonaktif = mesin aturan lokal)</label>
-      <p class="muted">Panggilan AI dilakukan oleh server (proxy), jadi API key tidak pernah dikirim balik ke browser. Gunakan key khusus lab dengan batas biaya; jangan untuk data nyata.</p>
+      <label class="chk"><input v-model="f.enabled" type="checkbox"> Gunakan AI (kalau dimatikan, analisis memakai aturan bawaan)</label>
+      <p class="muted">API key disimpan di server dan tidak pernah dikirim ke browser. Pakai key khusus latihan dengan batas biaya, jangan untuk data asli.</p>
       <p class="muted">{{ msg }}</p>
       <div class="row">
         <button type="button" class="nx-btn ghost" @click="test">Tes koneksi</button>

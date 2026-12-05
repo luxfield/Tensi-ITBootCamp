@@ -84,9 +84,10 @@ export function getState(id, { withReport = true } = {}) {
     case: { id: c.id, code: c.code, title: c.title, summary: c.summary, org: orgName(), createdAt: c.created_at, verdict: c.verdict, note: c.note, approver: c.approver, agentDone: !!c.agent_done },
     artifacts, evidence,
     risk: c.risk_json ? JSON.parse(c.risk_json) : null,
-    agentLog: c.agent_log ? JSON.parse(c.agent_log) : [],
+    // log lama masih memakai nama "Hermes": rapikan saat ditampilkan
+    agentLog: c.agent_log ? JSON.parse(c.agent_log).map(l => l.text ? { ...l, text: l.text.replace(/^Hermes: /, "") } : l) : [],
     decisions, responses,
-    audit: all("SELECT actor, message, created_at AS at FROM audit_log WHERE case_id = ? ORDER BY id", c.id),
+    audit: all("SELECT CASE actor WHEN 'hermes' THEN 'AI' ELSE actor END AS actor, message, created_at AS at FROM audit_log WHERE case_id = ? ORDER BY id", c.id),
     exports: all("SELECT DISTINCT kind FROM exports WHERE case_id = ?", c.id).map(r => r.kind)
   };
   if (withReport) st.brief = reportPreview(st);
@@ -164,7 +165,7 @@ export function deleteArtifact(caseId, aid) {
   audit(c.id, "analis", `Menghapus bukti: ${a.name}`);
 }
 
-// ---------- pengayaan IOC (dipanggil Hermes) ----------
+// ---------- pengecekan IOC otomatis (dipanggil saat analisis AI) ----------
 /** Periksa IOC dari bukti lain ke threat intel / watchlist. @returns {{tool, indicator, result}[]} */
 export function enrich(caseId) {
   const c = requireCase(caseId);
@@ -178,21 +179,21 @@ export function enrich(caseId) {
   }
   const osint = [], phone = [];
   for (const x of [...todo.values()].slice(0, 60)) (x.type === "phone" ? phone : osint).push(intelFinding(x.type, x.value));
-  if (osint.length) store(c, "osint", pseudo(`Pengayaan otomatis (${osint.length} IOC)`, "ioc-list", "Pengayaan IOC oleh Hermes", osint, { input: osint.map(f => f.indicator) }), "hermes");
-  if (phone.length) store(c, "phone", pseudo(`Pengayaan otomatis (${phone.length} nomor)`, "phone-list", "Pengayaan nomor oleh Hermes", phone, { input: phone.map(f => f.indicator) }), "hermes");
+  if (osint.length) store(c, "osint", pseudo(`Pengecekan otomatis (${osint.length} alamat)`, "ioc-list", "Dicek otomatis oleh AI", osint, { input: osint.map(f => f.indicator) }), "AI");
+  if (phone.length) store(c, "phone", pseudo(`Pengecekan otomatis (${phone.length} nomor)`, "phone-list", "Dicek otomatis oleh AI", phone, { input: phone.map(f => f.indicator) }), "AI");
   return [...osint.map(f => ({ tool: "osint_lookup", ...f })), ...phone.map(f => ({ tool: "phone_check", ...f }))];
 }
 
-// ---------- 3. Hermes ----------
+// ---------- 3. Analisis AI ----------
 export async function investigate(caseId) {
   const c = requireCase(caseId);
   if (!get("SELECT 1 FROM evidence WHERE case_id = ?", c.id)) throw new HttpError(400, "Kirim minimal satu bukti dulu.");
-  audit(c.id, "hermes", "Mulai orkestrasi investigasi");
+  audit(c.id, "AI", "Mulai menganalisis bukti");
   const enriched = enrich(c.id);
   const st = getState(c.id, { withReport: false });
   const { log, risk } = await orchestrate(st, enriched);
   run("UPDATE cases SET agent_done = 1, risk_json = ?, agent_log = ? WHERE id = ?", JSON.stringify(risk), JSON.stringify(log), c.id);
-  audit(c.id, "hermes", `Selesai: skor ${risk.score} (${risk.level}), ${st.responses.length} usulan Active Response`);
+  audit(c.id, "AI", `Analisis selesai: skor ${risk.score} (${risk.level}), ${st.responses.length} usulan tindakan`);
 }
 
 // ---------- 5. CDR ----------
@@ -240,7 +241,7 @@ const INTEL_TYPE = { ip: "ip", domain: "domain", "usb-hid": "usb-hid", hash: "ha
 export async function decide(caseId, responseId, decision) {
   const c = requireCase(caseId);
   if (!["approve", "reject"].includes(decision)) throw new HttpError(400, "Keputusan harus approve atau reject");
-  if (!c.agent_done) throw new HttpError(409, "Jalankan Hermes Agent dulu sebelum memutuskan Active Response");
+  if (!c.agent_done) throw new HttpError(409, "Jalankan analisis AI dulu sebelum memutuskan tindakan");
   const x = getState(c.id, { withReport: false }).responses.find(r => r.id === responseId);
   if (!x) throw new HttpError(404, "Usulan Active Response tidak ditemukan");
   if (get("SELECT 1 FROM decisions WHERE case_id = ? AND response_id = ?", c.id, x.id)) throw new HttpError(409, "Keputusan untuk tindakan ini sudah dicatat");
@@ -262,7 +263,7 @@ export async function decide(caseId, responseId, decision) {
 
 export function recordExport(caseId, kind) {
   const c = requireCase(caseId);
-  if (!c.risk_json) throw new HttpError(409, "Jalankan Hermes Agent dulu agar laporan terisi");
+  if (!c.risk_json) throw new HttpError(409, "Jalankan analisis AI dulu supaya laporan terisi");
   run("INSERT INTO exports (case_id, kind, created_at) VALUES (?, ?, ?)", c.id, kind, nowTs());
   audit(c.id, "petugas", `Mengekspor laporan ${kind.toUpperCase()}`);
 }

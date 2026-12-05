@@ -8,7 +8,7 @@
         <p class="lead">Pilih satu jenis bukti yang ingin dicoba, lalu kirim. Hasilnya langsung terhubung ke langkah Analisis & keputusan.</p>
       </div>
       <div class="flowmini" aria-label="Alur kerja">
-        <span class="on"><i>1</i>Kirim bukti</span><b></b><span :class="{ on: store.st.evidence.length }"><i>2</i>Hermes menganalisis</span><b></b><span :class="{ on: store.st.case.agentDone }"><i>3</i>Anda memutuskan</span>
+        <span class="on"><i>1</i>Kirim bukti</span><b></b><span :class="{ on: store.st.evidence.length }"><i>2</i>AI menganalisis</span><b></b><span :class="{ on: store.st.case.agentDone }"><i>3</i>Anda memutuskan</span>
       </div>
     </section>
 
@@ -46,7 +46,7 @@
           <small v-if="src.input === 'text'" class="muted">Ctrl+Enter untuk mengirim.</small>
         </div>
       </div>
-      <p class="fineprint">File asli tidak disimpan. Server hanya mencatat hash dan hasil analisis ke kasus <b>{{ store.st.case.code }}</b>. Contoh bukti ada di folder <code>bahan-uji/</code>.</p>
+      <p class="fineprint">File asli tidak disimpan. Yang dicatat hanya sidik jari berkas dan hasil pemeriksaannya di kasus <b>{{ store.st.case.code }}</b>. Contoh bukti ada di folder <code>bahan-uji/</code>.</p>
     </div>
 
     <!-- Riwayat analisis di kasus aktif -->
@@ -86,13 +86,13 @@ import Gauge from "@/components/threatlens/Gauge.vue";
 const IC = p => `<svg viewBox="0 0 24 24">${p}</svg>`;
 const TABS = [
   { key: "file", label: "File", desc: "Lampiran Word, PDF, email .eml", icon: IC('<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/>') },
-  { key: "osint", label: "URL · IP · Domain · Hash", desc: "Indikator yang Anda temukan", icon: IC('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>') },
+  { key: "osint", label: "Alamat situs / IP", desc: "URL, domain, IP, atau hash berkas", icon: IC('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>') },
   { key: "content", label: "Pesan / Email", desc: "Teks WhatsApp, SMS, isi email", icon: IC('<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>') },
-  { key: "endpoint", label: "Endpoint (Wazuh)", desc: "Alert JSON dari komputer korban", icon: IC('<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>') },
+  { key: "endpoint", label: "Log komputer (Wazuh)", desc: "Berkas alert .json dari komputer korban", icon: IC('<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>') },
   { key: "phone", label: "Nomor HP", desc: "Nomor pengirim pesan", icon: IC('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>') }
 ];
 const PLACEHOLDER = {
-  osint: "URL, domain, IP, atau hash SHA256 — satu per baris",
+  osint: "Satu per baris: alamat situs, domain, IP, atau hash SHA256",
   content: "Tempel isi pesan WhatsApp/SMS atau email di sini…",
   phone: "Nomor HP, satu per baris (mis. 0812-5550-0142)"
 };

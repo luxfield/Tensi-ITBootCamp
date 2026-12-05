@@ -1,6 +1,6 @@
 # Adhyaksa ThreatLens
 
-Platform Blue Team berbasis AI Agent (Hermes & MCP) untuk deteksi phishing & malware, netralisasi file berbahaya (CDR),
+Platform Blue Team berbasis AI untuk deteksi phishing & malware, netralisasi file berbahaya (CDR),
 serta pertahanan aktif endpoint (Hardware-Guard & Wazuh SIEM).
 
 - **Bahan pengujian** (`bahan-uji/`, dibuat dengan `npm run bahan-uji`): dummy malware EICAR, dokumen bermuatan skrip
@@ -38,7 +38,7 @@ Database: `data/threatlens.db`. Konfigurasi opsional lewat `.env` (lihat `.env.e
    | Nomor HP | satu nomor per baris | normalisasi E.164, operator, watchlist |
    | Threat intel | URL/IP/domain/hash per baris | basis threat intel lokal (tabel `threat_intel`) |
 
-2. **Hermes** memeriksa otomatis IOC yang belum dicek ke threat intel/watchlist, menghitung skor & korelasi
+2. **Analisis AI** memeriksa otomatis IOC yang belum dicek ke threat intel/watchlist, menghitung skor & korelasi
    (indikator yang dinilai malicious/suspicious oleh ≥2 sumber), lalu meringkas (LLM opsional).
 3. **CDR**: teks asli diekstrak dan dibangun ulang menjadi PDF datar ber-watermark; makro/JS/OLE/lampiran dibuang,
    tautan di-defang. Executable, skrip, dan format tak dikenal dikarantina.
@@ -65,7 +65,7 @@ server/
     rules.js            aturan deteksi (phishing, makro, PDF, PE) — tambah aturan di sini
     intel.js            threat intel lokal & pemeriksaan nomor HP
   services/
-    cases.js            semua baca/tulis kasus: bukti, Hermes, CDR, otorisasi, ekspor, audit
+    cases.js            semua baca/tulis kasus: bukti, analisis AI, CDR, otorisasi, ekspor, audit
     playbook.js         usulan Active Response dari bukti
     wazuhApi.js         kirim Active Response ke Wazuh manager (opsional)
     hermes.js           orkestrasi MCP tools + jawaban chat (LLM / mesin aturan lokal)
@@ -80,8 +80,8 @@ shared/
 scripts/                db-reset.js, make-bahan-uji.js
 client/                 Vue 3 + Vite + Pinia + Vue Router
   src/views/            HomeView (unggah & cari), ArtifactView (laporan per artefak: deteksi/detail/relasi/CDR),
-                        CaseView (Hermes, risiko, bukti, CDR, Active Response, laporan), LabView
-  src/components/threatlens/      TopBar, Gauge (cincin deteksi), KvTable, CdrBox, panel Hermes/risiko/respons/laporan
+                        CaseView (analisis AI, risiko, bukti, CDR, Active Response, laporan), LabView
+  src/components/threatlens/      TopBar, Gauge (cincin deteksi), KvTable, CdrBox, panel AI/risiko/respons/laporan
   src/components/lab/, src/lab/   Workstation SOC sebagai sandbox interaktif (proses, jaringan, uji BadUSB, Alur Ducky)
 ```
 
@@ -89,7 +89,7 @@ client/                 Vue 3 + Vite + Pinia + Vue Router
 
 | Tabel | Isi |
 |---|---|
-| `cases` | kasus: kode INC-YYYYMMDD-NNN, judul, ringkasan, verdict, catatan, petugas otorisasi, skor, log Hermes |
+| `cases` | kasus: kode INC-YYYYMMDD-NNN, judul, ringkasan, verdict, catatan, petugas otorisasi, skor, log analisis AI |
 | `artifacts` | file/teks yang dianalisis (hash, jenis, verdict, detail analisis, rencana & status CDR); lampiran sebagai turunan |
 | `evidence` | temuan per artefak (indikator, hasil, severity, keyakinan, referensi) |
 | `decisions` | keputusan Active Response, petugas, hasil pengiriman ke Wazuh |

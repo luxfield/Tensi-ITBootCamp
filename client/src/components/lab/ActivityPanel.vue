@@ -15,7 +15,7 @@
         <div v-else-if="sb.tab === 'usb'" class="ap-usb"><UsbDesk /></div>
 
         <table v-else-if="sb.tab === 'http'" class="ap-t">
-          <thead><tr><th>Timeshift</th><th>Headers</th><th>Rep</th><th>PID</th><th>Process name</th><th>URL</th><th>Content</th></tr></thead>
+          <thead><tr><th>Waktu</th><th>Permintaan</th><th>Rep</th><th>PID</th><th>Proses</th><th>URL</th><th>Isi</th></tr></thead>
           <tbody><tr v-for="(x, i) in rows" :key="i">
             <td class="ts">{{ x.ms }} ms</td>
             <td class="hdr" :class="x.flag || x.status >= 400 ? 'bad' : 'good'"><b>{{ x.method }}</b><span>{{ x.status }}: {{ STATUS[x.status] || "" }}</span></td>
@@ -26,17 +26,17 @@
         </table>
 
         <table v-else-if="sb.tab === 'conn'" class="ap-t">
-          <thead><tr><th>Timeshift</th><th>Rep</th><th>PID</th><th>Process name</th><th>IP</th><th>Port</th><th>Domain</th></tr></thead>
+          <thead><tr><th>Waktu</th><th>Rep</th><th>PID</th><th>Proses</th><th>IP</th><th>Port</th><th>Domain</th></tr></thead>
           <tbody><tr v-for="(x, i) in rows" :key="i"><td class="ts">{{ x.ms }} ms</td><td><Rep :f="x.flag" /></td><td>{{ x.pid }}</td><td>{{ x.proc }}</td><td class="mono">{{ x.ip }}</td><td>{{ x.port }}</td><td class="mono">{{ x.domain }}</td></tr></tbody>
         </table>
 
         <table v-else-if="sb.tab === 'dns'" class="ap-t">
-          <thead><tr><th>Timeshift</th><th>Rep</th><th>Domain</th><th>IP</th></tr></thead>
+          <thead><tr><th>Waktu</th><th>Rep</th><th>Domain</th><th>IP</th></tr></thead>
           <tbody><tr v-for="(x, i) in rows" :key="i"><td class="ts">{{ x.ms }} ms</td><td><Rep :f="x.flag" /></td><td class="mono">{{ x.domain }}</td><td class="mono">{{ x.ips.join(", ") }}</td></tr></tbody>
         </table>
 
         <table v-else-if="sb.tab === 'threat'" class="ap-t">
-          <thead><tr><th>Timeshift</th><th>Kelas</th><th>PID</th><th>Process name</th><th>Pesan</th><th>MITRE ATT&amp;CK</th></tr></thead>
+          <thead><tr><th>Waktu</th><th>Tingkat</th><th>PID</th><th>Proses</th><th>Pesan</th><th>MITRE ATT&amp;CK</th></tr></thead>
           <tbody><tr v-for="(x, i) in rows" :key="i">
             <td class="ts">{{ x.ms }} ms</td>
             <td><span class="ap-cls" :class="x.flag">{{ x.flag === "mal" ? "Bahaya" : x.flag === "sus" ? "Peringatan" : "Info" }}</span></td>
@@ -46,7 +46,7 @@
         </table>
 
         <table v-else-if="sb.tab === 'event'" class="ap-t">
-          <thead><tr><th>Timeshift</th><th>Event ID</th><th>Sumber</th><th>Pesan</th></tr></thead>
+          <thead><tr><th>Waktu</th><th>Event ID</th><th>Sumber</th><th>Pesan</th></tr></thead>
           <tbody><tr v-for="(x, i) in rows" :key="i"><td class="ts">{{ x.ms }} ms</td><td>{{ x.id }}</td><td>{{ x.src }}</td><td class="mono">{{ x.msg }}</td></tr></tbody>
         </table>
 
@@ -77,11 +77,11 @@ const GROUPS = [
   { key: "dev", label: "PERANGKAT", tabs: ["usb", "tl", "event"] },
   { key: "edu", label: "EDUKASI", tabs: ["flow"] }
 ];
-const LABELS = { http: "HTTP Requests", conn: "Connections", dns: "DNS Requests", threat: "Threats", usb: "Perangkat USB", tl: "Timeline USB", event: "Event Windows", flow: "Alur Rubber Ducky" };
+const LABELS = { http: "Akses web", conn: "Koneksi", dns: "Pencarian domain", threat: "Ancaman", usb: "Perangkat USB", tl: "Riwayat USB", event: "Log Windows", flow: "Cara kerja Rubber Ducky" };
 const DATA = { http: () => sb.http, conn: () => sb.conns, dns: () => sb.dns, threat: () => sb.threats, event: () => sb.events, tl: () => usb.tl };
 const EMPTY = {
-  http: "Belum ada permintaan HTTP.", conn: "Belum ada koneksi.", dns: "Belum ada kueri DNS.",
-  threat: "Belum ada ancaman. Colokkan flashdisk \"DATA GAJI 2026\" ke port USB.", event: "Belum ada event keamanan baru.", tl: "Belum ada aktivitas perangkat."
+  http: "Belum ada akses web.", conn: "Belum ada koneksi.", dns: "Belum ada pencarian domain.",
+  threat: "Belum ada ancaman. Colokkan flashdisk \"DATA GAJI 2026\" ke port USB.", event: "Belum ada catatan keamanan baru.", tl: "Belum ada aktivitas perangkat."
 };
 
 const q = ref(""), min = ref(false);

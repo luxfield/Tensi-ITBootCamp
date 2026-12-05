@@ -5,7 +5,7 @@
     <div class="tla-body">
       <h3>Yang akan dikirim ke kasus</h3>
       <table><tbody><tr v-for="r in rows" :key="r[0]"><td>{{ r[0] }}</td><td>{{ r[1] }}</td></tr></tbody></table>
-      <p class="tla-note">Setelah dikirim, Hermes langsung menganalisis semua bukti dan menghitung skor risiko. Anda dibawa ke halaman <b>Analisis &amp; keputusan</b> untuk memeriksa bukti, menetralkan dokumen, memutuskan tindakan, dan mengunduh laporan.</p>
+      <p class="tla-note">Setelah dikirim, AI langsung menganalisis semua bukti dan menghitung skor risiko. Anda dibawa ke halaman <b>Analisis &amp; keputusan</b> untuk memeriksa bukti, menetralkan dokumen, memutuskan tindakan, dan mengunduh laporan.</p>
       <div class="tla-act">
         <button class="tla-btn" :disabled="busy" @click="send">{{ busy ? "Mengirim…" : "Kirim & buka Analisis" }}</button>
         <a class="tla-link" href="/threatlens">Buka ThreatLens tanpa mengirim</a>

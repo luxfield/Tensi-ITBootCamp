@@ -42,7 +42,7 @@ export const PHASES = [
     { id: "macro", title: "Bongkar makro di dokumen Word", do: "Masih di PowerShell, lihat isi makro tanpa membuka Word:", cmd: "olevba C:\\IR\\evidence\\surat_panggilan_kejari.docm" },
     { id: "remote", title: "Masuk ke laptop korban dari jarak jauh", do: "Hubungkan PowerShell ke laptop Bayu:", cmd: "Enter-PSSession SLN-LT-0231" },
     { id: "net", title: "Cari koneksi ke server penyerang", do: "Di sesi remote, lihat koneksi jaringan aktif dan catat IP asing yang dihubungi:", cmd: "netstat -ano" },
-    { id: "tl", title: "Kirim hasil ke ThreatLens", do: "Buka Adhyaksa ThreatLens di desktop, lalu tekan “Kirim & buka Analisis”. Bukti dari lab ini (alert Wazuh, IOC, email phishing) masuk ke kasus dan Anda langsung dibawa ke halaman Analisis & keputusan." }
+    { id: "tl", title: "Kirim hasil ke ThreatLens", do: "Buka Adhyaksa ThreatLens di desktop, lalu tekan “Kirim & buka Analisis”. Bukti dari lab ini (alert Wazuh, alamat penyerang, email phishing) masuk ke kasus dan Anda langsung dibawa ke halaman Analisis & keputusan." }
   ] }
 ];
 export const TASKS = PHASES.flatMap(p => p.tasks);
@@ -51,11 +51,11 @@ export const TASKS = PHASES.flatMap(p => p.tasks);
 const norm = s => String(s || "").trim().toLowerCase().replace(/\[\.\]/g, ".").replace(/^hxxps?:\/\//, "").replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/\s+/g, "");
 export const IOCS = [
   { id: "dom", label: "Domain phishing", ph: "contoh: nama-domain.example", hint: "Ada di tautan email dan header From.", ok: v => norm(v) === DOM },
-  { id: "ip", label: "IP server penyerang (C2)", ph: "contoh: 203.0.113.x", hint: "Lihat header Received, netstat di laptop korban, atau Wazuh.", ok: v => norm(v) === IP },
+  { id: "ip", label: "IP server penyerang", ph: "contoh: 203.0.113.x", hint: "Lihat header Received, netstat di laptop korban, atau Wazuh.", ok: v => norm(v) === IP },
   { id: "hash", label: "SHA256 lampiran .docm", ph: "64 karakter heksadesimal", hint: "Hasil Get-FileHash.", ok: v => norm(v) === HASH },
-  { id: "vid", label: "VID/PID flashdisk palsu", ph: "contoh: VID_xxxx&PID_xxxx", hint: "Muncul saat flashdisk dicolok (Timeline USB / Event 6416).", ok: v => norm(v).toUpperCase() === VID.toUpperCase() },
-  { id: "mal", label: "Nama keluarga malware", ph: "lihat peringatan Tensi", hint: "Ditampilkan Tensi dan alert Wazuh grup malware.", ok: v => /nusa\s*loader/i.test(String(v || "")) },
-  { id: "verdict", label: "Kesimpulan insiden", choices: ["Aman (false positive)", "Mencurigakan", "Berbahaya"], ok: v => v === "Berbahaya" }
+  { id: "vid", label: "VID/PID flashdisk palsu", ph: "contoh: VID_xxxx&PID_xxxx", hint: "Muncul saat flashdisk dicolok. Lihat tab Kontrol USB di Tensi (Event 6416).", ok: v => norm(v).toUpperCase() === VID.toUpperCase() },
+  { id: "mal", label: "Nama keluarga malware", ph: "lihat peringatan Tensi", hint: "Muncul di peringatan Tensi dan menu Malware Detection di Wazuh.", ok: v => /nusa\s*loader/i.test(String(v || "")) },
+  { id: "verdict", label: "Kesimpulan insiden", choices: ["Aman (salah deteksi)", "Mencurigakan", "Berbahaya"], ok: v => v === "Berbahaya" }
 ];
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }

@@ -22,7 +22,6 @@
 .ln:active{transform:scale(.95)}.ln:active::before{animation:ln-ripple .5s ease-out}
 .ln.on{color:#fff;background:linear-gradient(135deg,#5b2fe0,#8b45ff);border-color:#ffd84d99;box-shadow:0 0 18px #8b45ff77}
 .ln.on::after{transform:scaleX(0)}
-.ln.tl{color:var(--nx-cyan)}.ln.tl:hover{background:#45f3ff1a;box-shadow:0 0 16px #45f3ff33}
 .ln.sm{padding:9px}.ln.sm::after{left:8px;right:8px}
 .ln-badge{font-style:normal;font:700 11px/1 var(--nx-font);padding:4px 7px;border-radius:999px;background:#ff2d4a;color:#fff;box-shadow:0 0 10px #ff2d4a88;transition:background .3s}
 .ln-badge.full{background:var(--nx-ok);color:#05261a;box-shadow:0 0 10px #2fe39a88}

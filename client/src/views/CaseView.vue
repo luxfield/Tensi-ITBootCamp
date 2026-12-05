@@ -4,7 +4,7 @@
       <div>
         <p class="nx-kicker">Langkah 2 dari 2</p>
         <h1 class="nx-title">Analisis &amp; keputusan</h1>
-        <p class="lead">Ikuti langkahnya dari kiri ke kanan. Hermes merangkum bukti dan menghitung risiko. Keputusan akhir tetap di tangan Anda.</p>
+        <p class="lead">Ikuti langkahnya dari kiri ke kanan. AI merangkum bukti dan menghitung risiko. Keputusan akhir tetap di tangan Anda.</p>
       </div>
     </section>
 
@@ -15,16 +15,16 @@
           <b>{{ store.riskVerdict.label }}</b><span>{{ store.riskVerdict.text }}</span>
         </div>
         <div class="banner" :class="tone">
-          <span v-if="risk">Skor risiko <b>{{ risk.score }}/100 — {{ risk.level }}</b>. Verdict final: <b>{{ finalVerdict }}</b>.</span>
-          <span v-else>Skor risiko belum dihitung. Kirim bukti lalu jalankan Hermes di tahap 2.</span>
+          <span v-if="risk">Skor risiko <b>{{ risk.score }}/100 ({{ risk.level }})</b>. Kesimpulan akhir: <b>{{ finalVerdict }}</b>.</span>
+          <span v-else>Skor risiko belum dihitung. Kirim bukti, lalu jalankan analisis AI di langkah 2.</span>
         </div>
         <div class="row center-y"><code class="hash big">{{ c.code }}</code><small class="muted">dibuka {{ c.createdAt }} · {{ c.org }}</small></div>
         <input v-model="title" class="title-in" placeholder="Judul kasus, mis. Phishing 'Surat Panggilan' ke pegawai WKS-ARS-07" @input="save('title', title)">
         <textarea v-model="summary" rows="2" placeholder="Ringkasan laporan awal: siapa melapor, apa yang terjadi, kapan." @input="save('summary', summary)"></textarea>
       </div>
       <dl class="rh-meta">
-        <div><dt>Artefak</dt><dd>{{ store.st.artifacts.length }}</dd></div>
-        <div><dt>Bukti</dt><dd>{{ store.st.evidence.length }}</dd></div>
+        <div><dt>Berkas</dt><dd>{{ store.st.artifacts.length }}</dd></div>
+        <div><dt>Temuan</dt><dd>{{ store.st.evidence.length }}</dd></div>
         <div><dt>Berbahaya</dt><dd class="hot">{{ flagged }}</dd></div>
         <div><dt>Keputusan</dt><dd>{{ Object.keys(store.st.decisions).length }}/{{ store.st.responses.length }}</dd></div>
       </dl>
@@ -44,13 +44,13 @@
         <div class="howto"><span class="howto-ic">?</span><p>{{ step.how }}</p></div>
 
         <template v-if="tab === 'ringkasan'">
-          <section class="card"><HermesPanel /></section>
+          <section class="card"><AiPanel /></section>
           <section class="card"><RiskPanel /></section>
         </template>
 
         <section v-if="tab === 'bukti'" class="card flush">
-          <div class="card-h"><b>Bukti ternormalisasi</b><small class="muted">{{ store.st.evidence.length }} temuan dari {{ store.st.artifacts.length }} artefak</small>
-            <button class="nx-btn ghost sm" @click="showJson = !showJson">{{ showJson ? "Lihat tabel" : "Lihat JSON" }}</button></div>
+          <div class="card-h"><b>Semua temuan</b><small class="muted">{{ store.st.evidence.length }} temuan dari {{ store.st.artifacts.length }} berkas</small>
+            <button class="nx-btn ghost sm" @click="showJson = !showJson">{{ showJson ? "Lihat tabel" : "Lihat data mentah" }}</button></div>
           <pre v-if="showJson" class="code tall" style="margin:12px">{{ evidenceJson }}</pre>
           <table v-else-if="store.st.evidence.length" class="list det">
             <thead><tr><th>Sumber</th><th>Indikator</th><th>Pemeriksa</th><th>Hasil</th></tr></thead>
@@ -86,7 +86,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useCaseStore } from "@/stores/caseStore.js";
 import { LABEL, RANK, isFlag } from "@/lib/verdict.js";
 import Gauge from "@/components/threatlens/Gauge.vue";
-import HermesPanel from "@/components/threatlens/HermesPanel.vue";
+import AiPanel from "@/components/threatlens/AiPanel.vue";
 import RiskPanel from "@/components/threatlens/RiskPanel.vue";
 import CdrPanel from "@/components/threatlens/CdrPanel.vue";
 import ResponsePanel from "@/components/threatlens/ResponsePanel.vue";
@@ -94,7 +94,7 @@ import ReviewPanel from "@/components/threatlens/ReviewPanel.vue";
 
 const STEPS = [
   { key: "bukti", label: "Periksa bukti", sub: "semua temuan", how: "Ini semua temuan dari bukti yang Anda kirim. Yang paling berbahaya ada di atas. Klik satu baris untuk melihat detailnya. Masih kurang? Tambah bukti di langkah 1." },
-  { key: "ringkasan", label: "Analisis Hermes", sub: "skor risiko", how: "Tekan “Mulai investigasi”. Hermes mencocokkan bukti satu dengan yang lain. Kalau domain, IP, atau hash yang sama muncul di beberapa bukti, risikonya naik. Hasilnya skor 0–100. Anda juga bisa bertanya lewat kolom chat." },
+  { key: "ringkasan", label: "Analisis AI", sub: "skor risiko", how: "Tekan “Mulai analisis”. AI mencocokkan bukti satu dengan yang lain. Kalau domain, IP, atau hash yang sama muncul di beberapa bukti, risikonya naik. Hasilnya skor 0–100. Anda juga bisa bertanya lewat kolom chat." },
   { key: "cdr", label: "Netralkan dokumen", sub: "opsional", how: "Buang makro dan bagian aktif dari dokumen, lalu jadikan PDF biasa yang aman dibagikan ke rekan kerja." },
   { key: "respons", label: "Putuskan tindakan", sub: "setujui / tolak", how: "Isi nama atau NIP Anda, lalu setujui atau tolak tiap usulan tindakan. Setujui hanya kalau buktinya kuat. Bukti yang “tidak terdeteksi” tidak otomatis diblokir." },
   { key: "laporan", label: "Laporan", sub: "unduh", how: "Ubah kesimpulan bila perlu, tulis alasan Anda, lalu unduh laporan. Semua tindakan tercatat." }
@@ -124,7 +124,7 @@ const badge = k => k === "bukti" ? store.st.evidence.length || null
 
 const title = ref(c.value.title), summary = ref(c.value.summary);
 
-// Datang dari "Lanjut ke analisis": langsung jalankan Hermes dengan bukti terbaru.
+// Datang dari "Lanjut ke analisis": langsung jalankan analisis AI dengan bukti terbaru.
 const route = useRoute(), router = useRouter();
 onMounted(async () => {
   if (!route.query.run) return;

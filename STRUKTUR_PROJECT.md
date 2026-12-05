@@ -1,6 +1,6 @@
 # Struktur Project — Adhyaksa ThreatLens
 
-Platform Blue Team berbasis AI Agent (Hermes & MCP) untuk deteksi phishing & malware, Content Disarm & Reconstruction (CDR),
+Platform Blue Team berbasis AI untuk deteksi phishing & malware, Content Disarm & Reconstruction (CDR),
 dan pertahanan aktif endpoint (Hardware-Guard & Wazuh SIEM), dilengkapi Workstation SOC berbentuk sandbox interaktif.
 
 **Teknologi:** Node.js ≥ 22.13 · Express 5 · SQLite bawaan Node (`node:sqlite`) · Vue 3 + Vite 7 + Pinia + Vue Router.
@@ -15,7 +15,7 @@ Satu-satunya dependensi runtime adalah `express`; semua analyzer file ditulis se
 │  /               Halaman pembuka: logo, definisi singkat, tombol Mulai            │
 │  /threatlens     Langkah 1 — kumpulkan bukti: unggah file / IOC, riwayat analisis │
 │  /analisis/:id   Laporan per artefak (deteksi, detail, relasi, CDR)               │
-│  /threatlens/kasus  Langkah 2 — stepper: bukti, Hermes, CDR, keputusan, laporan  │
+│  /threatlens/kasus  Langkah 2 — stepper: bukti, analisis AI, CDR, keputusan, laporan  │
 │  /lab            Workstation SOC-WS01 sebagai sandbox interaktif + uji BadUSB     │
 └───────────────────────────────┬──────────────────────────────────────────────────┘
                                 │ REST /api/...
@@ -64,7 +64,7 @@ Tim3-OtwKejagung/
 │   │   └── rules.js          kumpulan aturan deteksi (phishing, makro, PDF, PE) — tambah aturan di sini
 │   └── services/
 │       ├── cases.js          logika kasus: kirim bukti, enrichment, investigasi, CDR, keputusan, ekspor, audit
-│       ├── hermes.js         orkestrasi "MCP tools" Hermes + jawaban chat (LLM atau mesin aturan lokal)
+│       ├── hermes.js         langkah analisis AI + jawaban chat (LLM atau mesin aturan lokal)
 │       ├── playbook.js       usulan Active Response dari bukti (blokir IP/domain/USB, karantina hash, isolasi host)
 │       ├── report.js         laporan investigasi PDF/JSON + dokumen bersih CDR ber-watermark
 │       ├── wazuhApi.js       kirim Active Response yang diotorisasi ke Wazuh manager (opsional)
@@ -92,7 +92,7 @@ Tim3-OtwKejagung/
 │       │   ├── ThreatLensView.vue  kerangka aplikasi ThreatLens (TopBar + halaman anak)
 │       │   ├── HomeView.vue        beranda: tab FILE / URL·IP·DOMAIN·HASH / PESAN / ENDPOINT / NOMOR HP
 │       │   ├── ArtifactView.vue    laporan artefak: cincin deteksi, tab DETEKSI/DETAIL/RELASI/CDR
-│       │   ├── CaseView.vue        investigasi kasus: Hermes & risiko, bukti, CDR, Active Response, laporan & audit
+│       │   ├── CaseView.vue        investigasi kasus: analisis AI & risiko, bukti, CDR, Active Response, laporan & audit
 │       │   ├── LabView.vue         IR Lab: navbar atas, VM (mode laptop saat layar penuh), rak USB 3D
 │       │   └── LandingView.vue     halaman pembuka
 │       ├── components/
@@ -102,7 +102,7 @@ Tim3-OtwKejagung/
 │       │   │   ├── Gauge.vue             cincin rasio deteksi / skor
 │       │   │   ├── KvTable.vue           tabel properti rekursif untuk hasil analisis
 │       │   │   ├── CdrBox.vue, CdrPanel.vue   CDR per artefak / per kasus
-│       │   │   ├── HermesPanel.vue       log agen Hermes + chat
+│       │   │   ├── AiPanel.vue           log analisis AI + chat     
 │       │   │   ├── RiskPanel.vue         skor risiko & korelasi
 │       │   │   ├── ResponsePanel.vue     usulan & otorisasi Active Response
 │       │   │   ├── ReviewPanel.vue       koreksi verdict, laporan PDF/JSON, audit trail
@@ -186,8 +186,8 @@ Tim3-OtwKejagung/
 | `POST /api/cases/:id/artifacts/upload?source=` | unggah file (body mentah, nama di header `X-Filename`) |
 | `POST /api/cases/:id/artifacts` | kirim teks (pesan, daftar IOC, nomor HP) |
 | `DELETE /api/cases/:id/artifacts/:aid` | hapus artefak beserta temuannya |
-| `POST /api/cases/:id/investigate` | jalankan Hermes (enrichment, skor, korelasi, usulan respons) |
-| `POST /api/cases/:id/hermes/chat` | tanya Hermes |
+| `POST /api/cases/:id/investigate` | jalankan analisis AI (enrichment, skor, korelasi, usulan respons) |
+| `POST /api/cases/:id/hermes/chat` | tanya AI |
 | `POST /api/cases/:id/cdr/:aid` · `GET …/cdr/:aid/document.pdf` | jalankan CDR / unduh dokumen bersih |
 | `POST /api/cases/:id/responses/:rid` | otorisasi / tolak Active Response |
 | `GET /api/cases/:id/report.pdf` · `report.json` | unduh laporan investigasi |
@@ -198,7 +198,7 @@ Tim3-OtwKejagung/
 
 | Tabel | Isi |
 |---|---|
-| `cases` | kode INC-YYYYMMDD-NNN, judul, ringkasan, verdict, catatan, petugas, skor, log Hermes |
+| `cases` | kode INC-YYYYMMDD-NNN, judul, ringkasan, verdict, catatan, petugas, skor, log analisis AI |
 | `artifacts` | file/teks yang dianalisis (hash, jenis, verdict, detail, rencana & status CDR); lampiran = turunan (`parent_id`) |
 | `evidence` | temuan per artefak (indikator, hasil, severity, keyakinan, referensi) |
 | `decisions` | keputusan Active Response, petugas, hasil pengiriman ke Wazuh |

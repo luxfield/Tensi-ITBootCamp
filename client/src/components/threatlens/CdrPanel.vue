@@ -1,10 +1,10 @@
 <template>
   <section>
     <p class="muted">
-      Content Disarm &amp; Reconstruction: elemen aktif (makro, JavaScript, OLE, tautan eksternal, lampiran) dibuang, teks asli dibangun ulang
-      menjadi PDF datar, lalu diberi watermark. Prinsip zero trust: file &#x201C;tidak terdeteksi&#x201D; tetap disanitasi sebelum diteruskan ke pengguna.
+      Fitur ini membuang bagian berbahaya dari dokumen (makro, JavaScript, objek tersembunyi, tautan luar, lampiran), lalu menyusun ulang isinya
+      menjadi PDF biasa dengan watermark. Dokumen yang tidak terdeteksi berbahaya pun sebaiknya tetap dibersihkan sebelum dibagikan.
     </p>
-    <p v-if="!files.length" class="empty">Belum ada file/email yang dapat diproses. Unggah bukti di beranda.</p>
+    <p v-if="!files.length" class="empty">Belum ada dokumen atau email yang bisa dibersihkan. Kirim bukti dulu di langkah 1.</p>
     <template v-else>
       <select v-model="aid">
         <option v-for="f in files" :key="f.id" :value="f.id">{{ f.cdr.job ? "✔ " : "" }}{{ f.name }} — {{ f.kindLabel }}</option>

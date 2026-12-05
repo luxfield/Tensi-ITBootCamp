@@ -44,14 +44,14 @@ export function intelFinding(type, value) {
     const base = `Format valid, operator ${p.operator}.`;
     return r
       ? { indicator: p.e164, type, result: r.verdict, severity: r.severity, confidence: r.confidence, detail: `${base} ${r.detail}`, reference: r.source }
-      : { indicator: p.e164, type, result: "unknown", severity: 0, confidence: 0.3, detail: `${base} Tidak ada di watchlist. Unknown ≠ aman.`, reference: "Watchlist internal" };
+      : { indicator: p.e164, type, result: "unknown", severity: 0, confidence: 0.3, detail: `${base} Tidak ada di daftar pantau. Belum tentu aman.`, reference: "Watchlist internal" };
   }
   const key = type === "hash" ? String(value).replace(/^sha256:/, "").toLowerCase() : String(value).toLowerCase();
   const indicator = type === "hash" ? "sha256:" + key : key;
   const r = lookup(type, key);
   if (r) return { indicator, type, result: r.verdict, severity: r.severity, confidence: r.confidence,
     detail: `${r.detail}${r.matched && r.matched !== key ? ` (cocok dengan domain induk ${r.matched})` : ""}`, reference: r.source };
-  return { indicator, type, result: "unknown", severity: 0, confidence: 0.2, detail: "Tidak ditemukan di basis threat intel lokal. Unknown ≠ aman.", reference: "Threat intel lokal" };
+  return { indicator, type, result: "unknown", severity: 0, confidence: 0.2, detail: "Tidak ada di daftar ancaman. Belum tentu aman.", reference: "Threat intel lokal" };
 }
 
 /** Kenali jenis IOC dari teks bebas (satu baris). */

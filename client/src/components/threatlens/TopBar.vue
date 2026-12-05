@@ -6,15 +6,15 @@
     <nav class="tsteps">
       <RouterLink to="/threatlens" class="tstep" exact-active-class="on"><i>1</i><span>Kumpulkan bukti</span></RouterLink>
       <RouterLink to="/threatlens/kasus" class="tstep" active-class="on"><i>2</i><span>Analisis &amp; keputusan</span></RouterLink>
-      <a v-if="!compact" class="tstep lab" href="/lab" title="Kembali ke desktop investigasi">
+      <a v-if="!compact" class="tstep lab" href="/lab" title="Buka IR Lab">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M8 20h8M12 16v4" /></svg><span>IR Lab</span></a>
     </nav>
     <form v-if="!compact" class="tsearch" @submit.prevent="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-      <input v-model="q" placeholder="Cari hash, URL, domain, IP…" spellcheck="false">
+      <input v-model="q" placeholder="Cari alamat situs, IP, atau hash…" spellcheck="false">
     </form>
     <div class="tnav">
-      <button class="iconbtn" :title="'Koneksi AI Hermes: ' + aiLabel" @click="$emit('open-ai')">
+      <button class="iconbtn" :title="'Koneksi AI: ' + aiLabel" @click="$emit('open-ai')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
         <small>AI: {{ aiLabel }}</small>
       </button>

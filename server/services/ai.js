@@ -1,4 +1,4 @@
-// Klien AI netral-penyedia untuk Hermes, dijalankan di SERVER (API key tidak pernah sampai ke browser).
+// Klien AI netral-penyedia untuk analisis ThreatLens, dijalankan di SERVER (API key tidak pernah sampai ke browser).
 // Konfigurasi: tabel settings (diatur dari tombol "AI" di aplikasi) atau variabel lingkungan AI_*.
 import { get, run } from "../db/index.js";
 

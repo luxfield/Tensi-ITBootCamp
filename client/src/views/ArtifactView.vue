@@ -6,8 +6,8 @@
       <div class="rh-main">
         <div class="banner" :class="tone">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="r.flagged" d="M12 3l10 18H2zM12 10v5M12 18v.5" /><path v-else d="M5 12l5 5 9-10" /></svg>
-          <span v-if="r.flagged"><b>{{ r.flagged }}/{{ r.total }}</b> pemeriksaan menandai {{ a.kind.endsWith("-list") ? "indikator" : "artefak" }} ini <b>{{ LABEL[a.verdict].toLowerCase() }}</b></span>
-          <span v-else>Tidak ada pemeriksaan yang menandai artefak ini berbahaya{{ a.verdict === "unknown" ? " — tidak terdeteksi bukan berarti aman" : "" }}</span>
+          <span v-if="r.flagged"><b>{{ r.flagged }}/{{ r.total }}</b> pemeriksaan menandai {{ a.kind.endsWith("-list") ? "daftar" : "berkas" }} ini <b>{{ LABEL[a.verdict].toLowerCase() }}</b></span>
+          <span v-else>Tidak ada pemeriksaan yang menandai bukti ini berbahaya{{ a.verdict === "unknown" ? ". Tapi belum dikenali sistem bukan berarti pasti aman." : "." }}</span>
         </div>
         <code v-if="!isList" class="hash big">{{ a.sha256 }}</code>
         <h2 class="rh-name">{{ a.parentId ? "↳ " : "" }}{{ a.name }}</h2>
@@ -17,7 +17,7 @@
         <div v-if="!isList"><dt>Ukuran</dt><dd>{{ fmtSize(a.size) }}</dd></div>
         <div><dt>Dianalisis</dt><dd>{{ a.createdAt }}</dd></div>
         <div><dt>Jenis</dt><dd>{{ a.kindLabel }}</dd></div>
-        <div><dt>Verdict</dt><dd><span class="vpill" :class="a.verdict">{{ LABEL[a.verdict] }}</span></dd></div>
+        <div><dt>Hasil</dt><dd><span class="vpill" :class="a.verdict">{{ LABEL[a.verdict] }}</span></dd></div>
       </dl>
     </section>
 
@@ -30,12 +30,12 @@
     <nav class="tabs">
       <button v-for="t in tabs" :key="t.key" :class="{ on: tab === t.key }" @click="tab = t.key">{{ t.label }}<i v-if="t.n">{{ t.n }}</i></button>
       <span class="sp"></span>
-      <button class="tabact" title="Hapus artefak ini dari kasus" @click="remove">Hapus</button>
+      <button class="tabact" title="Hapus bukti ini dari kasus" @click="remove">Hapus</button>
     </nav>
 
     <!-- DETEKSI -->
     <section v-if="tab === 'deteksi'" class="card flush">
-      <div class="card-h"><b>Analisis keamanan</b><small class="muted">{{ r.total }} pemeriksaan oleh analyzer, aturan deteksi, dan threat intel</small></div>
+      <div class="card-h"><b>Hasil pemeriksaan</b><small class="muted">{{ r.total }} pemeriksaan dari aturan deteksi dan daftar ancaman yang dikenal</small></div>
       <table class="list det">
         <thead><tr><th>Pemeriksa</th><th>Indikator</th><th>Hasil</th></tr></thead>
         <tbody>
@@ -51,7 +51,7 @@
     <!-- DETAIL -->
     <template v-if="tab === 'detail'">
       <section class="card">
-        <h3>Properti dasar</h3>
+        <h3>Identitas berkas</h3>
         <table class="kv">
           <tbody>
             <tr v-if="!isList"><th>MD5</th><td><code>{{ a.md5 }}</code></td></tr>
@@ -66,7 +66,7 @@
         </table>
       </section>
       <section class="card">
-        <h3>Hasil analisis</h3>
+        <h3>Hasil pemeriksaan rinci</h3>
         <KvTable :data="a.details" />
       </section>
     </template>
@@ -74,9 +74,9 @@
     <!-- RELASI -->
     <template v-if="tab === 'relasi'">
       <section class="card flush">
-        <div class="card-h"><b>Indikator yang ditemukan</b><small class="muted">reputasi dari threat intel / watchlist (diperiksa Hermes)</small></div>
+        <div class="card-h"><b>Alamat dan jejak yang ditemukan</b><small class="muted">dicocokkan dengan daftar ancaman saat analisis AI</small></div>
         <table v-if="iocs.length" class="list">
-          <thead><tr><th>Indikator</th><th>Jenis</th><th>Konteks</th><th>Reputasi</th><th>Muncul juga di</th></tr></thead>
+          <thead><tr><th>Indikator</th><th>Jenis</th><th>Di bukti ini</th><th>Daftar ancaman</th><th>Muncul juga di</th></tr></thead>
           <tbody>
             <tr v-for="x in iocs" :key="x.e.id">
               <td class="ind">{{ x.e.indicator }}</td>
@@ -84,13 +84,13 @@
               <td><span class="vpill" :class="x.e.result">{{ LABEL[x.e.result] }}</span></td>
               <td>
                 <span v-if="x.rep" class="vpill" :class="x.rep.result" :title="x.rep.detail">{{ LABEL[x.rep.result] }}</span>
-                <small v-else class="muted">belum dicek — jalankan Hermes</small>
+                <small v-else class="muted">belum dicek, jalankan analisis AI</small>
               </td>
               <td><RouterLink v-for="o in x.others" :key="o.id" :to="`/threatlens/analisis/${o.id}`" class="rel">{{ o.name }}</RouterLink><small v-if="!x.others.length" class="muted">—</small></td>
             </tr>
           </tbody>
         </table>
-        <p v-else class="empty">Tidak ada URL, domain, IP, nomor HP, atau hash yang diekstrak.</p>
+        <p v-else class="empty">Tidak ditemukan alamat situs, IP, nomor HP, atau sidik jari berkas di bukti ini.</p>
       </section>
       <section class="card flush">
         <div class="card-h"><b>Berkas terkait</b></div>
@@ -104,14 +104,14 @@
             </tr>
           </tbody>
         </table>
-        <p v-else class="empty">Tidak ada berkas induk atau turunan (lampiran / isi arsip).</p>
+        <p v-else class="empty">Tidak ada berkas lain yang terkait (lampiran atau isi arsip).</p>
       </section>
     </template>
 
     <!-- CDR -->
     <section v-if="tab === 'cdr'" class="card"><CdrBox :artifact="a" /></section>
   </main>
-  <main v-else class="page"><p class="empty">Artefak tidak ditemukan di kasus ini. <RouterLink to="/threatlens">Kembali ke beranda</RouterLink></p></main>
+  <main v-else class="page"><p class="empty">Bukti ini tidak ada di kasus yang sedang dibuka. <RouterLink to="/threatlens">Kembali ke beranda</RouterLink></p></main>
 </template>
 
 <script setup>
@@ -150,10 +150,10 @@ const related = computed(() => [
 ]);
 
 const tabs = computed(() => [
-  { key: "deteksi", label: "DETEKSI", n: r.value.flagged || null },
-  { key: "detail", label: "DETAIL" },
-  { key: "relasi", label: "RELASI", n: iocs.value.length + related.value.length || null },
-  ...(a.value.cdr ? [{ key: "cdr", label: "CDR" }] : [])
+  { key: "deteksi", label: "Hasil deteksi", n: r.value.flagged || null },
+  { key: "detail", label: "Detail" },
+  { key: "relasi", label: "Keterkaitan", n: iocs.value.length + related.value.length || null },
+  ...(a.value.cdr ? [{ key: "cdr", label: "Bersihkan dokumen" }] : [])
 ]);
 
 async function remove() {

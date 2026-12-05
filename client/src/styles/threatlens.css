@@ -240,3 +240,4 @@ dialog[open]{animation:nx-pop .4s var(--nx-ease)}dialog::backdrop{background:#05
 .verdictbar.watch{background:#d9770622;border-color:#fbbf24;color:#fde68a}.verdictbar.watch b{color:#fbbf24}
 .verdictbar.safe{background:#16a34a22;border-color:#4ade80;color:#bbf7d0}.verdictbar.safe b{color:#4ade80}
 .verdictbar.unknown{background:#64748b22;border-color:#94a3b8;color:#e2e8f0}.verdictbar.unknown b{color:#cbd5e1}
+.resp small,.resp b{overflow-wrap:anywhere}

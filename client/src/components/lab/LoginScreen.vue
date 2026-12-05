@@ -14,7 +14,7 @@
         <div><b>Password salah</b><small>{{ err }}</small></div>
       </div>
     </Transition>
-    <div class="lg-hint">Lupa password? Lihat <b>Kredensial lab</b> di menu <b>Tugas</b> pada navbar.</div>
+    <div class="lg-hint">Lupa password? Lihat <b>Akun login</b> di menu <b>Tugas</b> di bagian atas.</div>
     <div class="sub" style="font-size:12px;opacity:.7">{{ machine.name }}</div>
   </div>
 </template>

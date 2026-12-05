@@ -14,7 +14,7 @@ const SENT_KEY = id => "irlab_sent_" + id;
 /** Ringkasan isi kiriman (ditampilkan sebelum dikirim). */
 export const payloadSummary = () => [
   ["Alert Wazuh", ALERTS.length + " alert (laptop korban + komputer ini)"],
-  ["IOC", DOM + ", " + IP + ", hash lampiran & stage2.ps1"],
+  ["Alamat penyerang", DOM + ", " + IP + ", hash lampiran & stage2.ps1"],
   ["Email phishing", "“Surat Panggilan Saksi” beserta header-nya"],
   ["Temuan Tensi", tensi.detections.length ? tensi.detections.length + " deteksi " + MALWARE.family : "belum ada (colokkan flashdisk merah dulu)"]
 ];
@@ -28,7 +28,7 @@ export async function sendLabToCase(store) {
   const id = store.caseId;
   const already = (() => { try { return localStorage.getItem(SENT_KEY(id)) === "1"; } catch { return false; } })();
 
-  const ok = await withProgress("Mengirim hasil investigasi ke ThreatLens", ["Mengirim alert Wazuh", "Mengirim daftar IOC", "Mengirim email phishing", "Menjalankan analisis Hermes", "Membuka Analisis & keputusan"], async () => {
+  const ok = await withProgress("Mengirim hasil investigasi ke ThreatLens", ["Tensi sedang mengirim alert Wazuh…", "Tensi sedang mengirim alamat penyerang…", "Tensi sedang mengirim email phishing…", "Tensi sedang menganalisis semua bukti…", "Tensi sedang membuka halaman Analisis & keputusan…"], async () => {
     if (!already) {
       const ndjson = ALERTS.map(a => JSON.stringify(clean(a))).join("\n");
       await api.upload(`/cases/${id}/artifacts/upload?source=endpoint`, new File([ndjson], "wazuh_alerts_IR-Lab.json", { type: "application/json" }));

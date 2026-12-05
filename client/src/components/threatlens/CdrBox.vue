@@ -4,15 +4,15 @@
     <div class="row between">
       <div>
         <b>{{ a.name }}</b>
-        <small class="muted"> · {{ a.cdr.possible ? a.cdr.kind : "tidak dapat direkonstruksi" }}</small>
+        <small class="muted"> · {{ a.cdr.possible ? a.cdr.kind : "tidak bisa dibersihkan" }}</small>
       </div>
-      <button class="nx-btn" :disabled="working" @click="run">{{ working ? "Merekonstruksi…" : job ? "Jalankan ulang CDR" : "▶ Jalankan CDR" }}</button>
+      <button class="nx-btn" :disabled="working" @click="run">{{ working ? "Membersihkan…" : job ? "Bersihkan ulang" : "▶ Bersihkan dokumen" }}</button>
     </div>
-    <p v-if="!job" class="muted">{{ a.cdr.possible ? "Belum disanitasi. Elemen aktif akan dibuang dan isi dibangun ulang menjadi PDF datar ber-watermark." : a.cdr.blocked }}</p>
-    <div v-else-if="job.status === 'quarantine'" class="banner malicious"><b>Dikarantina</b> — {{ job.reason }}</div>
+    <p v-if="!job" class="muted">{{ a.cdr.possible ? "Belum dibersihkan. Bagian berbahaya akan dibuang dan isinya dijadikan PDF biasa dengan watermark." : a.cdr.blocked }}</p>
+    <div v-else-if="job.status === 'quarantine'" class="banner malicious"><b>Dikarantina:</b> {{ job.reason }}</div>
     <div v-else class="two">
       <div>
-        <h4>Elemen yang diproses</h4>
+        <h4>Bagian yang diperiksa</h4>
         <table class="list compact">
           <tbody>
             <tr v-for="(x, i) in job.removed" :key="i">
@@ -23,7 +23,7 @@
         </table>
       </div>
       <div>
-        <h4>Pratinjau dokumen bersih (ber-watermark)</h4>
+        <h4>Pratinjau dokumen bersih</h4>
         <div class="wm" :data-wm="job.watermark"><pre class="code">{{ job.preview }}</pre></div>
         <p class="row">
           <button class="nx-btn" @click="store.download(`/cdr/${a.id}/document.pdf`, 'dokumen_CLEAN.pdf')">Unduh dokumen bersih (.pdf)</button>

@@ -95,7 +95,7 @@ export function analyzeImage(buf, type) {
 export function analyzeUnknown(buf) {
   return {
     kind: "binary", kindLabel: "Biner tidak dikenal",
-    verdict: { result: "unknown", severity: 0, confidence: 0.2, detail: "Format tidak dikenali oleh analyzer. Unknown ≠ aman.", reference: "TL file-type" },
+    verdict: { result: "unknown", severity: 0, confidence: 0.2, detail: "Jenis berkas tidak dikenali. Belum tentu aman.", reference: "TL file-type" },
     iocGroups: [{ context: "string di file", active: false, text: strings(buf, 6) }],
     details: { ukuran: buf.length },
     cdr: { blocked: "Format tidak dikenal — tidak dapat direkonstruksi. Karantina." }

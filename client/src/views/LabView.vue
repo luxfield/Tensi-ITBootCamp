@@ -22,9 +22,6 @@
           <svg v-else viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
           <span>{{ lab.full ? "Mode analisis" : "Layar penuh" }}</span>
         </button>
-        <a class="ln tl" href="/threatlens">
-          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg><span>ThreatLens</span>
-        </a>
       </nav>
       <div class="lnav-r">
         <span class="lnav-timer" title="Lama sesi"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6" /></svg>{{ elapsed }}</span>
@@ -60,7 +57,7 @@
     </section>
 
     <div v-show="!lab.full" class="ar-tools">
-      <button class="tool" title="Salin IOC (domain & IP penyerang)" @click="copyIoc"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1" /><path d="M16 8V4H4v13h4" /></svg></button>
+      <button class="tool" title="Salin domain & IP penyerang" @click="copyIoc"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1" /><path d="M16 8V4H4v13h4" /></svg></button>
       <button class="tool" title="Cabut perangkat & bersihkan hasil uji" @click="resetMonitor"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" /></svg></button>
       <span class="ar-sp"></span>
       <div class="ar-port" title="Port USB: seret flashdisk ke sini">
@@ -210,7 +207,7 @@ const last = computed(() => {
 });
 
 async function copyIoc() {
-  toast((await copyText(DOM + "\n" + IP)) ? "IOC disalin: " + DOM + ", " + IP : "Tidak bisa menyalin ke clipboard.");
+  toast((await copyText(DOM + "\n" + IP)) ? "Disalin: " + DOM + ", " + IP : "Tidak bisa menyalin ke clipboard.");
 }
 
 /* Layar VM: resolusi virtual tetap lalu diskalakan (seperti layar asli, tidak terpotong). */

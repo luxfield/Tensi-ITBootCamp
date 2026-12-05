@@ -7,7 +7,7 @@ import App from "./App.vue";
 // CSS global ThreatLens dan CSS workstation tidak pernah aktif bersamaan dalam satu dokumen.
 //   /            halaman pembuka (logo, definisi singkat, tombol Mulai)
 //   /lab         IR Lab: desktop Windows 11 tiruan untuk investigasi
-//   /threatlens  ThreatLens: kumpulkan bukti, analisis Hermes, keputusan & laporan
+//   /threatlens  ThreatLens: kumpulkan bukti, analisis AI, keputusan & laporan
 const router = createRouter({
   history: createWebHistory(),
   routes: [

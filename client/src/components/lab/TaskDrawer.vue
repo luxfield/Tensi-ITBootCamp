@@ -8,23 +8,23 @@
           <b>{{ doneCount }}<small>/{{ TASKS.length }}</small></b>
         </div>
         <div class="tk-ht">
-          <span class="nx-kicker">Misi analis SOC</span>
+          <span class="nx-kicker">Latihan analis SOC</span>
           <h2>Tugas investigasi</h2>
-          <small>{{ nextTask ? "Berikutnya: " + nextTask.title : "Semua tugas selesai. Jawab IOC di bawah!" }}</small>
+          <small>{{ nextTask ? "Berikutnya: " + nextTask.title : "Semua tugas selesai. Sekarang isi kuis temuan." }}</small>
         </div>
         <button class="tk-x" title="Tutup panel" @click="tasks.open = false">&times;</button>
       </header>
 
       <div class="tk-tabs">
         <button :class="{ on: view === 'list' }" @click="view = 'list'">Langkah kerja</button>
-        <button :class="{ on: view === 'ioc' }" @click="view = 'ioc'">Jawab IOC <i>{{ iocScore }}/{{ IOCS.length }}</i></button>
+        <button :class="{ on: view === 'ioc' }" @click="view = 'ioc'">Kuis temuan <i>{{ iocScore }}/{{ IOCS.length }}</i></button>
       </div>
 
       <div class="tk-body">
         <template v-if="view === 'list'">
           <div class="tk-cred">
             <span class="tk-cred-ic">🔑</span>
-            <div><b>Kredensial lab</b><small>Akun <code>SLN\soc.analyst</code> · password <code>Soc@2026!</code></small></div>
+            <div><b>Akun login</b><small>Akun <code>SLN\soc.analyst</code> · password <code>Soc@2026!</code></small></div>
             <button class="tk-copy" @click="copy('Soc@2026!')">Salin</button>
           </div>
 
@@ -49,7 +49,7 @@
         </template>
 
         <template v-else>
-          <p class="tk-intro">Isi indikator serangan (IOC) yang Anda temukan selama investigasi, lalu tekan <b>Periksa jawaban</b>.</p>
+          <p class="tk-intro">Isi jejak serangan yang Anda temukan selama latihan, lalu tekan <b>Periksa jawaban</b>.</p>
           <form class="tk-ioc" @submit.prevent="check">
             <label v-for="q in IOCS" :key="q.id" :class="state(q.id)">
               <span>{{ q.label }}<i v-if="state(q.id) === 'ok'">✓ benar</i><i v-else-if="state(q.id) === 'bad'">✗ belum tepat</i></span>
@@ -63,7 +63,7 @@
           </form>
           <div v-if="allOk" class="tk-win">
             <img src="/brand/mascot.png" alt="">
-            <div><b>Semua IOC benar!</b><small>Lanjutkan ke ThreatLens untuk menghitung skor risiko dan mengambil keputusan.</small>
+            <div><b>Semua jawaban benar!</b><small>Lanjut ke ThreatLens untuk melihat skor risiko dan memutuskan tindakan.</small>
               <a class="nx-btn sm" href="/threatlens">Buka ThreatLens &rarr;</a></div>
           </div>
         </template>
@@ -102,11 +102,11 @@ async function copy(t) {
 }
 function check() {
   const ok = checkIocs();
-  if (ok) notify("ok", "Investigasi berhasil!", "Kelima jawaban IOC benar. Saatnya merangkum bukti di ThreatLens dan memutuskan tindakan.", { label: "Buka ThreatLens", run: () => { location.href = "/threatlens"; } });
+  if (ok) notify("ok", "Investigasi berhasil!", "Semua jawaban benar. Sekarang rangkum bukti di ThreatLens dan putuskan tindakannya.", { label: "Buka ThreatLens", run: () => { location.href = "/threatlens"; } });
   else {
     shaking.value = false; requestAnimationFrame(() => { shaking.value = true; setTimeout(() => { shaking.value = false; }, 500); });
     notify("fail", "Masih ada yang belum tepat", iocScore.value + " dari " + IOCS.length + " jawaban benar. Periksa lagi kolom bertanda merah, petunjuknya ada di bawah setiap kolom.");
   }
 }
-function reset() { if (confirm("Hapus semua centang tugas dan jawaban IOC?")) { resetTasks(); openId.value = TASKS[0].id; } }
+function reset() { if (confirm("Hapus semua centang tugas dan jawaban kuis?")) { resetTasks(); openId.value = TASKS[0].id; } }
 </script>

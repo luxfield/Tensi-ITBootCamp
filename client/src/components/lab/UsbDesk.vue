@@ -13,9 +13,9 @@
   <div v-if="usb.result" class="fd-res" :class="usb.result.kind"><b>{{ usb.result.title }}</b><p>{{ usb.result.text }}</p></div>
   <button class="fd-btn" @click="resetMonitor">Cabut &amp; bersihkan hasil</button>
   <details><summary>Apa itu USB Rubber Ducky?</summary>
-    <p>Perangkat yang tampak seperti flashdisk, tetapi dikenali komputer sebagai <b>keyboard</b>. Begitu dicolok, ia mengetik perintah yang sudah diprogram (DuckyScript) dengan kecepatan ratusan hingga ribuan karakter per detik. Antivirus tidak memindai &quot;ketikan&quot;, dan Windows memercayai keyboard secara default.</p>
-    <p>Lapis pertahanan yang tersedia:</p>
-    <ul><li>Whitelist perangkat (Device Installation Restrictions)</li><li>Deteksi keystroke injection (kecepatan ketik tak wajar)</li><li>ASR / pembatasan PowerShell</li><li>Kunci layar &amp; edukasi: jangan colok flashdisk temuan</li></ul>
+    <p>Perangkat yang tampak seperti flashdisk, tetapi dikenali komputer sebagai <b>keyboard</b>. Begitu dicolok, ia mengetik perintah yang sudah diprogram (DuckyScript) dengan kecepatan ratusan sampai ribuan huruf per detik. Antivirus biasa tidak memeriksa ketikan, dan Windows langsung percaya pada keyboard.</p>
+    <p>Cara mencegahnya (atur di Tensi, tab Kontrol USB):</p>
+    <ul><li>Hanya izinkan USB yang terdaftar</li><li>Matikan keyboard yang mengetik terlalu cepat</li><li>Blokir PowerShell tersembunyi</li><li>Kunci layar dan jangan colok flashdisk temuan</li></ul>
   </details>
 </template>
 

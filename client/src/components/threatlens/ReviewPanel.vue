@@ -1,14 +1,14 @@
 <template>
   <div class="two">
     <div>
-      <h3>Koreksi petugas</h3>
-      <label>Verdict final
+      <h3>Kesimpulan Anda</h3>
+      <label>Kesimpulan akhir
         <select :value="store.st.case.verdict" @change="store.patch({ verdict: $event.target.value })">
-          <option value="auto">Ikuti skor otomatis</option>
-          <option v-for="v in ['Kritis', 'Tinggi', 'Sedang', 'Rendah', 'False positive']" :key="v">{{ v }}</option>
+          <option value="auto">Ikuti hasil sistem</option>
+          <option v-for="v in ['Kritis', 'Tinggi', 'Sedang', 'Rendah', 'Salah deteksi (aman)']" :key="v">{{ v }}</option>
         </select>
       </label>
-      <label>Catatan audit<textarea v-model="note" rows="3" placeholder="Alasan keputusan Anda&#x2026;" @input="saveNote"></textarea></label>
+      <label>Alasan Anda<textarea v-model="note" rows="3" placeholder="Tulis alasan singkat, mis. lampiran terbukti berisi makro jahat." @input="saveNote"></textarea></label>
     </div>
     <div>
       <h3>Unduh laporan</h3>
@@ -45,8 +45,8 @@
     <ol class="prec"><li v-for="(t, i) in b.rec" :key="i">{{ t }}</li></ol>
     <p class="pmore">… lampiran teknis (barang bukti, rincian temuan, catatan kegiatan) dan tanda tangan ada di PDF.</p>
   </article>
-  <p v-else class="muted">Pratinjau muncul setelah Hermes selesai menganalisis (langkah 2).</p>
-  <h4>Audit trail <small class="muted">(tersimpan di SQLite)</small></h4>
+  <p v-else class="muted">Pratinjau muncul setelah analisis AI selesai (langkah 2).</p>
+  <h4>Catatan kegiatan <small class="muted">(tercatat otomatis)</small></h4>
   <div class="card flush audit">
     <div v-for="(a, i) in auditDesc" :key="i"><code>{{ a.at }}</code> <b>{{ a.actor }}</b> {{ a.message }}</div>
   </div>
@@ -68,7 +68,7 @@ const b = computed(() => store.st.brief);
 const auditDesc = computed(() => store.st.audit.slice().reverse());
 
 function dl(kind) {
-  if (!store.st.risk) { notify("fail", "Laporan belum siap", "Jalankan Hermes Agent dulu agar laporan terisi."); return; }
+  if (!store.st.risk) { notify("fail", "Laporan belum siap", "Jalankan analisis AI dulu supaya laporan terisi."); return; }
   store.download(`/report.${kind}`, `laporan.${kind}`);
 }
 </script>

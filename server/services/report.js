@@ -11,7 +11,7 @@ export function reportJSON(st) {
   const r = st.risk, c = st.case;
   return {
     platform: PLATFORM, case: c.code, title: c.title, summary: c.summary, organization: c.org, generated_at: nowTs(),
-    generated_by: `Hermes Agent (${aiLabel()})`, reviewed_by: c.approver || null,
+    generated_by: `AI Adhyaksa ThreatLens (${aiLabel()})`, reviewed_by: c.approver || null,
     risk: r && { score: r.score, level: r.level, evidence_confidence_pct: r.conf, correlated_iocs: r.corr, unknown: r.unknown },
     final_verdict: finalVerdict(st), analyst_note: c.note,
     artifacts: st.artifacts.map(a => ({ id: a.id, parent_id: a.parentId, source: a.source, name: a.name, type: a.kindLabel, size: a.size,

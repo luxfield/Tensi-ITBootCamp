@@ -64,7 +64,7 @@ export const useCaseStore = defineStore("case", () => {
     if (!st.value.case.title && name) setState(await api.patch(`/cases/${caseId.value}`, { title: "Analisis " + name }));
   }
 
-  const SCAN = ["Mengunggah & menghitung hash", "Mengenali jenis berkas", "Menjalankan aturan deteksi", "Mencocokkan threat intel", "Menyusun hasil"];
+  const SCAN = ["Tensi sedang mengunggah bukti…", "Tensi sedang mengenali jenis berkas…", "Tensi sedang memeriksa tanda bahaya…", "Tensi sedang mencocokkan dengan daftar ancaman…", "Tensi sedang menyiapkan hasil…"];
   /** Kirim bukti dengan progres, lalu tampilkan modal hasilnya. */
   async function scan(fn) {
     const id = await withProgress("Memeriksa bukti", SCAN, () => guard(fn));
@@ -89,21 +89,21 @@ export const useCaseStore = defineStore("case", () => {
     uploadFile: (source, file) => scan(async () => newId(await api.upload(`/cases/${caseId.value}/artifacts/upload?source=${source}`, file))),
     /** Kirim teks (pesan / daftar IOC / nomor HP). @returns id artefak baru */
     submitText: (source, text) => scan(async () => newId(await api.post(`/cases/${caseId.value}/artifacts`, { source, text }))),
-    deleteArtifact: async aid => { const ok = await act("del", `/artifacts/${aid}`); if (ok) notify("ok", "Artefak dihapus", "Artefak dan temuannya sudah dikeluarkan dari kasus."); return ok; },
+    deleteArtifact: async aid => { const ok = await act("del", `/artifacts/${aid}`); if (ok) notify("ok", "Bukti dihapus", "Bukti dan temuannya sudah dikeluarkan dari kasus."); return ok; },
     investigate: async () => {
-      const ok = await withProgress("Hermes sedang menginvestigasi", ["Mengumpulkan bukti dari 5 sumber", "Normalisasi ke format JSON", "Korelasi IOC antar sumber", "Menghitung skor risiko", "Menyusun usulan Active Response"], () => act("post", "/investigate"));
-      if (ok && st.value.risk) notify(st.value.risk.score >= 60 ? "warn" : "ok", "Investigasi selesai", "Skor risiko " + st.value.risk.score + "/100 (" + st.value.risk.level + "). " + (st.value.responses.length ? st.value.responses.length + " usulan Active Response menunggu keputusan Anda." : "Tidak ada usulan tindakan."));
+      const ok = await withProgress("Menganalisis bukti dengan AI", ["Tensi sedang membaca semua bukti…", "Tensi sedang merapikan data…", "Tensi sedang mencari kesamaan antar bukti…", "Tensi sedang menghitung skor risiko…", "Tensi sedang menyiapkan usulan tindakan…"], () => act("post", "/investigate"));
+      if (ok && st.value.risk) notify(st.value.risk.score >= 60 ? "warn" : "ok", "Analisis selesai", "Skor risiko " + st.value.risk.score + "/100 (" + st.value.risk.level + "). " + (st.value.responses.length ? st.value.responses.length + " usulan tindakan menunggu keputusan Anda." : "Tidak ada usulan tindakan."));
       return ok;
     },
     runCdr: async aid => {
-      const ok = await withProgress("Menetralkan dokumen (CDR)", ["Membongkar isi dokumen", "Membuang makro & elemen aktif", "Membangun ulang PDF datar", "Memberi watermark"], () => act("post", `/cdr/${aid}`));
-      if (ok) notify("ok", "Dokumen bersih siap", "Elemen aktif sudah dibuang. Dokumen hasil CDR bisa diunduh.");
+      const ok = await withProgress("Membersihkan dokumen", ["Tensi sedang membuka isi dokumen…", "Tensi sedang membuang makro dan bagian berbahaya…", "Tensi sedang menyusun ulang jadi PDF…", "Tensi sedang memberi watermark…"], () => act("post", `/cdr/${aid}`));
+      if (ok) notify("ok", "Dokumen bersih siap", "Bagian berbahaya sudah dibuang. Dokumen bersihnya bisa diunduh.");
       return ok;
     },
     patch: body => act("patch", "", body),
     decide: async (rid, decision) => {
       const ok = await act("post", `/responses/${encodeURIComponent(rid)}`, { decision });
-      if (ok) notify("ok", decision === "approve" ? "Tindakan diotorisasi" : "Usulan ditolak", decision === "approve" ? "Active Response dicatat dan dijalankan sesuai otorisasi Anda." : "Keputusan penolakan tercatat di audit trail.");
+      if (ok) notify("ok", decision === "approve" ? "Tindakan disetujui" : "Usulan ditolak", decision === "approve" ? "Tindakan dicatat dan dijalankan sesuai persetujuan Anda." : "Penolakan Anda sudah dicatat.");
       return ok;
     },
 
@@ -112,7 +112,7 @@ export const useCaseStore = defineStore("case", () => {
     /** Unduh laporan (pdf|json) atau dokumen CDR, lalu muat ulang state (audit trail). */
     download: async (path, fallback) => {
       const ok = await guard(async () => { await downloadFile(`/cases/${caseId.value}${path}`, fallback); await refresh(); return true; });
-      if (ok) notify("ok", "Unduhan dimulai", fallback + " sedang diunduh dan tercatat di audit trail.");
+      if (ok) notify("ok", "Unduhan dimulai", fallback + " sedang diunduh.");
       return ok;
     },
 

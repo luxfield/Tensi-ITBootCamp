@@ -40,7 +40,7 @@ api.post("/cases/:id/artifacts", (req, res) => {
 });
 api.delete("/cases/:id/artifacts/:aid", (req, res) => { Cases.deleteArtifact(req.params.id, req.params.aid); res.json(state(req.params.id)); });
 
-// ---------- 3. Hermes ----------
+// ---------- 3. Analisis AI (chat) ----------
 api.post("/cases/:id/investigate", async (req, res) => { await Cases.investigate(req.params.id); res.json(state(req.params.id)); });
 api.post("/cases/:id/hermes/chat", async (req, res) => {
   const q = String(req.body?.question || "").trim();
