@@ -124,7 +124,7 @@ Tim3-OtwKejagung/
 │       │       ├── UsbDesk.vue           daftar flashdisk uji (colok/cabut) + hasil uji
 │       │       └── FdStick.vue           gambar flashdisk (bisa diseret ke port USB)
 │       ├── lab/              state & simulasi Workstation SOC (JS murni, reaktif)
-│       │   ├── tasks.js      13 tugas IR Lab + jawaban IOC (tercentang otomatis dari aksi di desktop)
+│       │   ├── tasks.js      tugas IR Lab (7 fase) + jawaban IOC (tercentang otomatis dari aksi di desktop)
 │       │   ├── labStore.js   layar, jendela aplikasi, toast, login/kunci/restart
 │       │   ├── sandbox.js    pemantau sandbox: proses, HTTP, koneksi, DNS, ancaman, event, progres serangan Ducky
 │       │   ├── usbSim.js     simulasi BadUSB: colok/cabut, enumerasi, injeksi ketikan, lapis pertahanan
@@ -140,7 +140,7 @@ Tim3-OtwKejagung/
 │           ├── threatlens.css  tema portal analisis (terang)
 │           ├── sandbox.css     tata letak sandbox interaktif (sidebar, VM, proses, panel aktivitas, status bar, Alur Ducky)
 │           ├── vm.css          isi layar VM (login, desktop, jendela, taskbar)
-│           ├── usb.css         flashdisk, popup di dalam VM, aplikasi USB Guard
+│           ├── usb.css         flashdisk, popup di dalam VM, aplikasi Tensi (tab Kontrol USB)
 │           └── wazuh.css       tampilan aplikasi Wazuh
 │
 ├── scripts/

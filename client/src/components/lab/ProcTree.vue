@@ -44,7 +44,7 @@ import { sb } from "@/lab/sandbox.js";
 const onlyUser = ref(true), q = ref(""), shut = reactive(new Set());
 const ICONS = {
   "msedge.exe": ["#1a7fd6", "e"], "powershell.exe": ["#012456", ">_"], "notepad.exe": ["#2f6fc9", "N"], "explorer.exe": ["#e0a526", "E"],
-  "UsbGuard.exe": ["#0e7a4f", "U"], "userinit.exe": ["#5b6b85", "u"], "wazuh-agent.exe": ["#1f7a8c", "W"], "Sysmon64.exe": ["#6b4fbb", "S"], "MsMpEng.exe": ["#2c6e49", "D"]
+  "TensiUI.exe": ["#be123c", "T"], "userinit.exe": ["#5b6b85", "u"], "wazuh-agent.exe": ["#1f7a8c", "W"], "Sysmon64.exe": ["#6b4fbb", "S"], "MsMpEng.exe": ["#2c6e49", "D"]
 };
 const icon = n => { const x = ICONS[n]; return x ? { c: x[0], l: x[1] } : { c: "#3c5f7a", l: n[0].toUpperCase() }; };
 /** Argumen command line tanpa path program (seperti tampilan sandbox). */

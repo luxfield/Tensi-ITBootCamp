@@ -1,35 +1,48 @@
-// Daftar tugas IR Lab (13 tugas) + jawaban IOC. Tugas tercentang otomatis saat peserta melakukan aksinya di desktop.
+// Daftar tugas IR Lab + jawaban IOC. Tugas tercentang otomatis saat peserta melakukan aksinya di desktop.
 import { reactive, computed } from "vue";
 import { HASH, DOM, IP, VID } from "@shared/iocs.js";
 
-const KEY = "irlab_tasks_v2";
+const KEY = "irlab_tasks_v4";
 
 /** Fase -> tugas. `do` = langkah singkat, `cmd` = perintah yang bisa disalin. */
 export const PHASES = [
-  { title: "Masuk & baca laporan", tasks: [
-    { id: "login", title: "Masuk ke komputer analis", do: "Ketik password di layar login lalu tekan Enter.", cmd: "Soc@2026!" },
+  { title: "1 · Masuk ke komputer", tasks: [
+    { id: "login", title: "Login ke komputer analis", do: "Ketik password di layar login, lalu tekan Enter.", cmd: "Soc@2026!" }
+  ] },
+  { title: "2 · Colokkan flashdisk gaji", tasks: [
+    { id: "usb", title: "Colokkan flashdisk merah “DATA GAJI 2026”", do: "Buka menu Perangkat USB (atau Layar penuh). Seret flashdisk merah ke port USB, atau tekan Colokkan. Lihat apa yang terjadi." },
+    { id: "tensi", title: "Buka Tensi", do: "Tensi menemukan ancaman. Klik ikon Tensi di desktop, atau tombol “Buka Tensi” di peringatan. Catat nama malware-nya." }
+  ] },
+  { title: "3 · Cek log perangkat", tasks: [
+    { id: "guard", title: "Cek log perangkat di Tensi", do: "Di Tensi, buka tab Kontrol USB. Cari Event 6416: flashdisk merah tercatat sebagai Keyboard, bukan penyimpanan." }
+  ] },
+  { title: "4 · Cek Wazuh", tasks: [
+    { id: "wazuh", title: "Buka dashboard Wazuh", do: "Klik ikon Wazuh di desktop. Halaman Overview menunjukkan jumlah alert dan tingkat bahayanya." },
+    { id: "malmod", title: "Temukan alert malware", do: "Di Wazuh, klik menu Malware Detection. Di sana ada alert Tensi tentang NusaLoader dari komputer ini dan laptop korban." }
+  ] },
+  { title: "5 · Pindai dengan Tensi", tasks: [
+    { id: "scan", title: "Jalankan pindai cepat", do: "Di Tensi, tab Perlindungan, tekan Pindai cepat. Tunggu sampai 100%." }
+  ] },
+  { title: "6 · Tanya Tensi AI", tasks: [
+    { id: "ask", title: "Minta instruksi dari Tensi AI", do: "Di Tensi, tab Asisten AI. Pilih pertanyaan, misalnya “Bagaimana cara mendeteksi malware ini?”, atau ketik sendiri." }
+  ] },
+  { title: "7 · Pelajari solusinya", tasks: [
+    { id: "learn", title: "Baca tab Belajar", do: "Di Tensi, tab Belajar: cara mendeteksi, solusi, serta jenis-jenis malware dan cirinya." }
+  ] },
+  { title: "8 · Cegah serangan berikutnya", tasks: [
+    { id: "policy", title: "Terapkan pelindung USB", do: "Di Tensi, tab Kontrol USB. Centang “Hanya izinkan USB yang terdaftar” dan/atau “Matikan keyboard yang mengetik terlalu cepat”, lalu tekan Terapkan pelindung." }
+  ] },
+  { title: "9 · Uji lagi", tasks: [
+    { id: "blocked", title: "Colokkan flashdisk merah lagi", do: "Cabut flashdisk merah, lalu colokkan lagi. Kalau pelindung bekerja, virusnya tidak bisa masuk." }
+  ] },
+  { title: "10 · Investigasi lanjutan", tasks: [
     { id: "mail", title: "Buka email phishing yang dilaporkan", do: "Di Zimbra Mail, klik email “[URGENT] Surat Panggilan Saksi”. Perhatikan nada mendesak dan tautannya." },
-    { id: "header", title: "Periksa header email (Show Original)", do: "Saat email terbuka: Actions → Show Original. Cari spf=fail, Return-Path yang berbeda, dan IP pengirim." }
-  ] },
-  { title: "Periksa lampiran", tasks: [
+    { id: "header", title: "Periksa header email (Show Original)", do: "Saat email terbuka: Actions → Show Original. Cari spf=fail, Return-Path yang berbeda, dan IP pengirim." },
     { id: "hash", title: "Hitung hash SHA256 lampiran", do: "Buka PowerShell dari desktop, lalu jalankan:", cmd: "Get-FileHash C:\\IR\\evidence\\surat_panggilan_kejari.docm" },
-    { id: "macro", title: "Bongkar makro di dokumen Word", do: "Masih di PowerShell, lihat isi makro tanpa membuka Word:", cmd: "olevba C:\\IR\\evidence\\surat_panggilan_kejari.docm" }
-  ] },
-  { title: "Remote ke laptop korban", tasks: [
+    { id: "macro", title: "Bongkar makro di dokumen Word", do: "Masih di PowerShell, lihat isi makro tanpa membuka Word:", cmd: "olevba C:\\IR\\evidence\\surat_panggilan_kejari.docm" },
     { id: "remote", title: "Masuk ke laptop korban dari jarak jauh", do: "Hubungkan PowerShell ke laptop Bayu:", cmd: "Enter-PSSession SLN-LT-0231" },
-    { id: "net", title: "Cari koneksi ke server penyerang", do: "Di sesi remote, lihat koneksi jaringan aktif dan catat IP asing yang dihubungi:", cmd: "netstat -ano" }
-  ] },
-  { title: "Pantau SIEM", tasks: [
-    { id: "wazuh", title: "Buka dashboard Wazuh", do: "Klik ikon Wazuh di desktop. Cari alert USB (Hardware-Guard) dan Sysmon dari laptop korban." }
-  ] },
-  { title: "Uji flashdisk berbahaya", tasks: [
-    { id: "usb", title: "Colokkan flashdisk “DATA GAJI 2026”", do: "Seret flashdisk ke port USB (atau tombol Colokkan) dan amati apa yang terjadi di layar." },
-    { id: "guard", title: "Buka aplikasi USB Guard", do: "Klik ikon USB Guard di desktop untuk melihat kebijakan perangkat." },
-    { id: "policy", title: "Terapkan kebijakan pertahanan", do: "Di USB Guard, aktifkan whitelist perangkat (dan/atau deteksi keystroke), lalu tekan Terapkan." },
-    { id: "blocked", title: "Uji ulang sampai serangan tercegah", do: "Cabut flashdisk, lalu colokkan lagi. Tugas selesai jika serangan dihentikan oleh pertahanan." }
-  ] },
-  { title: "Lanjut ke ThreatLens", tasks: [
-    { id: "tl", title: "Buka ThreatLens untuk merangkum bukti", do: "Klik ikon Adhyaksa ThreatLens di desktop (atau menu ThreatLens di navbar)." }
+    { id: "net", title: "Cari koneksi ke server penyerang", do: "Di sesi remote, lihat koneksi jaringan aktif dan catat IP asing yang dihubungi:", cmd: "netstat -ano" },
+    { id: "tl", title: "Kirim hasil ke ThreatLens", do: "Buka Adhyaksa ThreatLens di desktop, lalu tekan “Kirim & buka Analisis”. Bukti dari lab ini (alert Wazuh, IOC, email phishing) masuk ke kasus dan Anda langsung dibawa ke halaman Analisis & keputusan." }
   ] }
 ];
 export const TASKS = PHASES.flatMap(p => p.tasks);
@@ -41,6 +54,7 @@ export const IOCS = [
   { id: "ip", label: "IP server penyerang (C2)", ph: "contoh: 203.0.113.x", hint: "Lihat header Received, netstat di laptop korban, atau Wazuh.", ok: v => norm(v) === IP },
   { id: "hash", label: "SHA256 lampiran .docm", ph: "64 karakter heksadesimal", hint: "Hasil Get-FileHash.", ok: v => norm(v) === HASH },
   { id: "vid", label: "VID/PID flashdisk palsu", ph: "contoh: VID_xxxx&PID_xxxx", hint: "Muncul saat flashdisk dicolok (Timeline USB / Event 6416).", ok: v => norm(v).toUpperCase() === VID.toUpperCase() },
+  { id: "mal", label: "Nama keluarga malware", ph: "lihat peringatan Tensi", hint: "Ditampilkan Tensi dan alert Wazuh grup malware.", ok: v => /nusa\s*loader/i.test(String(v || "")) },
   { id: "verdict", label: "Kesimpulan insiden", choices: ["Aman (false positive)", "Mencurigakan", "Berbahaya"], ok: v => v === "Berbahaya" }
 ];
 

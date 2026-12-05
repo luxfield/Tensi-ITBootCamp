@@ -21,6 +21,12 @@
       </dl>
     </section>
 
+    <div class="nextbar">
+      <span><b>Langkah berikutnya:</b> gabungkan bukti ini dengan bukti lain, hitung skor risiko kasus, lalu putuskan tindakan.</span>
+      <RouterLink class="nx-btn sm ghost" to="/threatlens?tambah=1">+ Tambah bukti lain</RouterLink>
+      <RouterLink class="nx-btn sm" to="/threatlens/kasus?run=1">Lanjut ke Analisis &amp; keputusan &rarr;</RouterLink>
+    </div>
+
     <nav class="tabs">
       <button v-for="t in tabs" :key="t.key" :class="{ on: tab === t.key }" @click="tab = t.key">{{ t.label }}<i v-if="t.n">{{ t.n }}</i></button>
       <span class="sp"></span>

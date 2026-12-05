@@ -4,13 +4,13 @@
       <WindowFrame v-for="a in openApps" :key="a.id + ':' + lab.wins[a.id].inst" :app="a" />
     </div>
     <div class="icons">
-      <button v-for="a in APPS" :key="a.id" class="dicon" @click="openApp(a.id)">
+      <button v-for="a in pinned" :key="a.id" class="dicon" @click="openApp(a.id)">
         <div class="tile" :style="{ background: a.c }">{{ a.l }}</div>{{ a.name }}
       </button>
     </div>
     <div class="taskbar">
       <button class="tb tb-start" :class="{ on: lab.startOpen }" title="Start" @click.stop="lab.startOpen = !lab.startOpen" v-html="WINLOGO"></button>
-      <button v-for="a in APPS" :key="a.id" class="tb" :class="{ run: !!lab.wins[a.id] }" :title="a.name" @click="toggleApp(a.id)">
+      <button v-for="a in taskbar" :key="a.id" class="tb" :class="{ run: !!lab.wins[a.id] }" :title="a.name" @click="toggleApp(a.id)">
         <div class="tile" :style="{ background: a.c }">{{ a.l }}</div>
       </button>
       <div class="tray">{{ machine.acct }}<br>{{ lab.clock }} &middot; 23/11/2026</div>
@@ -39,6 +39,8 @@ import StartMenu from "./StartMenu.vue";
 
 const winsEl = ref(null), runInp = ref(null);
 const openApps = computed(() => APPS.filter(a => lab.wins[a.id]));
+const pinned = APPS.filter(a => !a.startOnly);
+const taskbar = computed(() => APPS.filter(a => !a.startOnly || lab.wins[a.id]));
 
 // Kolom Run ikut bergulir ke akhir saat Ducky mengetik.
 watch(() => lab.run?.text, async () => { await nextTick(); if (runInp.value) runInp.value.scrollLeft = runInp.value.scrollWidth; });

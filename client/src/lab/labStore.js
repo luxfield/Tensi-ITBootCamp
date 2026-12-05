@@ -19,9 +19,11 @@ export const lab = reactive({
   full: false,
   clock: "",
   // Notepad (bertahan selama sesi, seperti file yang belum ditutup)
-  np: { name: "Untitled", text: "", saved: "", zoom: 100, wrap: true, sb: true, q: "" },
+  np: { name: "Untitled", text: "", saved: "", zoom: 100, wrap: true, sb: true, q: "", font: 0, dark: false,
+    files: { "IR-notes.txt": "Catatan IR INC-2026-1201-003\r\n- pelapor: Bayu Firmansyah\r\n- host: SLN-LT-0231\r\n", "catatan.txt": "belanja ATK, jadwal printer\r\n" } },
   // Efek di dalam layar (dipicu uji BadUSB)
   notices: [], av: null, run: null, flash: false,
+  safe: null,                // layar "Selamat, virus tidak bisa masuk" setelah pelindung bekerja
   loginFails: 0,             // percobaan password salah (untuk animasi peringatan)
   login: { inject: null, submitTick: 0 }
 });
@@ -45,8 +47,10 @@ export function initLab(store, localPnp) {
 
 // ---------- jendela ----------
 export function focusWin(id) { const w = lab.wins[id]; if (!w) return; w.z = ++lab.z; lab.active = id; }
-const APP_TASK = { wazuh: "wazuh", usbguard: "guard", tl: "tl" };
-export function openApp(id) {
+const APP_TASK = { wazuh: "wazuh" };
+export const openStage = reactive({}); // halaman awal yang diminta saat membuka aplikasi, mis. { tensi: "learn" }
+export function openApp(id, page) {
+  if (page) openStage[id] = page;
   if (APP_TASK[id]) markTask(APP_TASK[id]);
   const w = lab.wins[id];
   if (w) { w.hidden = false; focusWin(id); return; }

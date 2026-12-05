@@ -1,5 +1,6 @@
 // Laporan investigasi (teks, JSON, PDF) dan dokumen bersih CDR.
 import { makePdf } from "../../shared/pdf.js";
+import { officialReportPdf } from "./reportPdf.js";
 import { sourceByKey } from "../../shared/sources.js";
 import { aiLabel } from "./ai.js";
 import { nowTs } from "../db/index.js";
@@ -60,11 +61,13 @@ export function reportJSON(st) {
 }
 
 export function reportPdf(st) {
-  return makePdf({
-    title: `Laporan Investigasi ${PLATFORM} - ${st.case.code}`,
-    body: reportText(st).replace(/\*\*/g, ""),
-    watermark: "RAHASIA - " + st.case.code,
-    footer: `${PLATFORM} | ${st.case.code} | dibuat ${nowTs()}`
+  const e = process.env;
+  return officialReportPdf(st, {
+    org: e.ORG_NAME || st.case.org || "Tim SOC",
+    unit: e.ORG_UNIT || "Unit Respons Insiden Siber",
+    address: e.ORG_ADDRESS || "Security Operations Center (SOC)",
+    city: e.ORG_CITY || "",
+    ai: aiLabel(), now: nowTs()
   });
 }
 

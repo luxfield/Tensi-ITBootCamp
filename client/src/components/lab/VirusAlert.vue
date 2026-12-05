@@ -8,18 +8,20 @@
         <img v-for="m in swarm" :key="m.i" src="/brand/mascot.png" alt="" :style="m.st">
       </div>
       <img class="va-boss" src="/brand/mascot.png" alt="">
-      <div class="va-glitch" data-t="ANCAMAN TERDETEKSI">ANCAMAN TERDETEKSI</div>
+      <div class="va-glitch" data-t="TENSI MENEMUKAN ANCAMAN">TENSI MENEMUKAN ANCAMAN</div>
 
       <div v-if="phase === 'msg' && av" class="va-card" role="alertdialog" aria-modal="true">
         <div class="va-card-h">
           <span class="va-ic">!</span>
-          <div><small>Keamanan Windows · {{ machine.name }}</small><h2>{{ av.title }}</h2></div>
+          <div><small>Tensi Endpoint Protection · {{ machine.name }}</small><h2>{{ av.title }}</h2></div>
         </div>
         <p>{{ av.text }}</p>
         <table><tbody><tr v-for="r in av.rows" :key="r[0]"><td>{{ r[0] }}</td><td>{{ r[1] }}</td></tr></tbody></table>
         <div class="va-act">
           <button v-if="usb.plugged" class="nx-btn red" @click="pull">Cabut flashdisk sekarang</button>
-          <button class="nx-btn" @click="details">Lihat detail ancaman</button>
+          <button class="nx-btn" @click="openTensi('home')">Buka Tensi</button>
+          <button class="nx-btn" @click="openTensi('learn')">Lihat solusi</button>
+          <button class="nx-btn ghost" @click="details">Detail proses</button>
           <button class="nx-btn ghost" @click="close">Tutup</button>
         </div>
       </div>
@@ -29,7 +31,7 @@
 
 <script setup>
 import { computed, ref, watch } from "vue";
-import { lab, machine } from "@/lab/labStore.js";
+import { lab, machine, openApp } from "@/lab/labStore.js";
 import { usb, unplug } from "@/lab/usbSim.js";
 import { sb } from "@/lab/sandbox.js";
 
@@ -65,5 +67,6 @@ watch(() => lab.av, v => {
 function close() { phase.value = null; clearTimeout(timer); }
 function pull() { unplug(); close(); }
 const emit = defineEmits(["details"]);
+function openTensi(p) { close(); lab.av = null; if (lab.screen === "desktop") openApp("tensi", p); }
 function details() { sb.tab = "threat"; emit("details"); close(); }
 </script>

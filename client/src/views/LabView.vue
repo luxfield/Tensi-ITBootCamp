@@ -2,7 +2,7 @@
   <!-- IR Lab: navbar atas, layar VM (atau laptop pada mode layar penuh), panel aktivitas, info & proses. -->
   <div id="scene" class="ar" :class="{ full: lab.full, tasks: tasks.open }">
     <header class="lnav">
-      <a class="lnav-brand" href="/" title="Halaman awal">
+      <a class="lnav-brand" href="/threatlens" title="Buka Adhyaksa ThreatLens">
         <img src="/brand/mascot.png" alt="" draggable="false">
         <span><i><b>Adhyaksa</b> <em>ThreatLens</em></i><small>IR Lab · Workstation SOC</small></span>
       </a>
@@ -128,6 +128,7 @@
 
   <TaskDrawer />
   <VirusAlert @details="setView(false)" />
+  <SafeAlert />
   <NotifyLayer />
   <div id="toast" :class="{ on: lab.toastOn }">{{ lab.toast }}</div>
   <Teleport to="body">
@@ -146,6 +147,7 @@ import "@/styles/usb.css";
 import "@/styles/wazuh.css";
 import "@/styles/sandbox.css";
 import "@/styles/lab.css";
+import "@/styles/tensi.css";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useCaseStore } from "@/stores/caseStore.js";
 import { lab, machine, initLab, lockScreen, toast } from "@/lab/labStore.js";
@@ -161,6 +163,7 @@ import ProcTree from "@/components/lab/ProcTree.vue";
 import ActivityPanel from "@/components/lab/ActivityPanel.vue";
 import TaskDrawer from "@/components/lab/TaskDrawer.vue";
 import VirusAlert from "@/components/lab/VirusAlert.vue";
+import SafeAlert from "@/components/lab/SafeAlert.vue";
 import NotifyLayer from "@/components/ui/NotifyLayer.vue";
 
 const store = useCaseStore();

@@ -4,13 +4,16 @@
       <div>
         <p class="nx-kicker">Langkah 2 dari 2</p>
         <h1 class="nx-title">Analisis &amp; keputusan</h1>
-        <p class="lead">Ikuti tahapan dari kiri ke kanan. Hermes merangkum bukti dan menghitung risiko; keputusan akhir tetap di tangan Anda.</p>
+        <p class="lead">Ikuti langkahnya dari kiri ke kanan. Hermes merangkum bukti dan menghitung risiko. Keputusan akhir tetap di tangan Anda.</p>
       </div>
     </section>
 
     <section class="card report-head">
       <Gauge :value="risk ? risk.score : 0" :total="100" :tone="tone" :title="risk ? 'Skor risiko ' + risk.score + '/100' : 'Belum dihitung'" />
       <div class="rh-main">
+        <div v-if="store.riskVerdict" class="verdictbar" :class="store.riskVerdict.key">
+          <b>{{ store.riskVerdict.label }}</b><span>{{ store.riskVerdict.text }}</span>
+        </div>
         <div class="banner" :class="tone">
           <span v-if="risk">Skor risiko <b>{{ risk.score }}/100 — {{ risk.level }}</b>. Verdict final: <b>{{ finalVerdict }}</b>.</span>
           <span v-else>Skor risiko belum dihitung. Kirim bukti lalu jalankan Hermes di tahap 2.</span>
@@ -78,7 +81,8 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useCaseStore } from "@/stores/caseStore.js";
 import { LABEL, RANK, isFlag } from "@/lib/verdict.js";
 import Gauge from "@/components/threatlens/Gauge.vue";
@@ -89,11 +93,11 @@ import ResponsePanel from "@/components/threatlens/ResponsePanel.vue";
 import ReviewPanel from "@/components/threatlens/ReviewPanel.vue";
 
 const STEPS = [
-  { key: "bukti", label: "Periksa bukti", sub: "5 sumber → JSON", how: "Ini semua temuan dari bukti yang sudah Anda kirim, diurutkan dari yang paling berbahaya. Klik baris untuk melihat detailnya. Kurang bukti? Kembali ke langkah 1." },
-  { key: "ringkasan", label: "Analisis Hermes", sub: "korelasi + skor", how: "Tekan “Mulai investigasi”. Hermes memanggil tool satu per satu, mengaitkan IOC yang muncul di 2 sumber atau lebih, lalu menghitung skor risiko 0–100. Anda juga bisa bertanya lewat kolom chat." },
-  { key: "cdr", label: "Netralkan dokumen", sub: "CDR (opsional)", how: "Buang makro & elemen aktif dari dokumen, lalu bangun ulang menjadi PDF datar ber-watermark yang aman dibagikan." },
-  { key: "respons", label: "Putuskan tindakan", sub: "Active Response", how: "Isi nama/NIP Anda, lalu setujui atau tolak tiap usulan. Setujui hanya jika buktinya kuat; bukti “tidak terdeteksi” tidak otomatis diblokir." },
-  { key: "laporan", label: "Laporan", sub: "verdict + unduh", how: "Koreksi verdict bila perlu, tulis alasan Anda, lalu unduh laporan investigasi. Semua tindakan tercatat di audit trail." }
+  { key: "bukti", label: "Periksa bukti", sub: "semua temuan", how: "Ini semua temuan dari bukti yang Anda kirim. Yang paling berbahaya ada di atas. Klik satu baris untuk melihat detailnya. Masih kurang? Tambah bukti di langkah 1." },
+  { key: "ringkasan", label: "Analisis Hermes", sub: "skor risiko", how: "Tekan “Mulai investigasi”. Hermes mencocokkan bukti satu dengan yang lain. Kalau domain, IP, atau hash yang sama muncul di beberapa bukti, risikonya naik. Hasilnya skor 0–100. Anda juga bisa bertanya lewat kolom chat." },
+  { key: "cdr", label: "Netralkan dokumen", sub: "opsional", how: "Buang makro dan bagian aktif dari dokumen, lalu jadikan PDF biasa yang aman dibagikan ke rekan kerja." },
+  { key: "respons", label: "Putuskan tindakan", sub: "setujui / tolak", how: "Isi nama atau NIP Anda, lalu setujui atau tolak tiap usulan tindakan. Setujui hanya kalau buktinya kuat. Bukti yang “tidak terdeteksi” tidak otomatis diblokir." },
+  { key: "laporan", label: "Laporan", sub: "unduh", how: "Ubah kesimpulan bila perlu, tulis alasan Anda, lalu unduh laporan. Semua tindakan tercatat." }
 ];
 const store = useCaseStore();
 const c = computed(() => store.st.case);
@@ -102,7 +106,7 @@ const tab = ref(!store.st.evidence.length ? "bukti" : !c.value.agentDone ? "ring
 const idx = computed(() => STEPS.findIndex(s => s.key === tab.value));
 const step = computed(() => STEPS[idx.value]);
 const showJson = ref(false);
-const tone = computed(() => !risk.value ? "unknown" : risk.value.score >= 60 ? "malicious" : risk.value.score >= 35 ? "suspicious" : "clean");
+const tone = computed(() => !risk.value ? "unknown" : { risk: "malicious", watch: "suspicious", safe: "clean", unknown: "unknown" }[store.riskVerdict.key]);
 const flagged = computed(() => store.st.evidence.filter(e => isFlag(e.result)).length);
 const finalVerdict = computed(() => c.value.verdict === "auto" ? risk.value?.level : c.value.verdict);
 const evidence = computed(() => store.st.evidence.slice().sort((x, y) => RANK[y.result] - RANK[x.result] || y.severity - x.severity));
@@ -119,6 +123,17 @@ const badge = k => k === "bukti" ? store.st.evidence.length || null
   : k === "cdr" ? store.st.artifacts.filter(a => a.cdr && !a.cdr.job).length || null : null;
 
 const title = ref(c.value.title), summary = ref(c.value.summary);
+
+// Datang dari "Lanjut ke analisis": langsung jalankan Hermes dengan bukti terbaru.
+const route = useRoute(), router = useRouter();
+onMounted(async () => {
+  if (!route.query.run) return;
+  router.replace("/threatlens/kasus");
+  if (!store.st.evidence.length) return;
+  tab.value = "ringkasan";
+  await store.investigate();
+  title.value = store.st.case.title; summary.value = store.st.case.summary;
+});
 const timers = {};
 function save(k, v) { clearTimeout(timers[k]); timers[k] = setTimeout(() => store.patch({ [k]: v }), 500); }
 </script>

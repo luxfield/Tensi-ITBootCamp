@@ -5,7 +5,7 @@
       <div>
         <p class="nx-kicker">Langkah 1 dari 2</p>
         <h1 class="nx-title">Kumpulkan bukti</h1>
-        <p class="lead">Pilih jenis bukti yang Anda punya, lalu kirim untuk diperiksa. Setiap bukti diubah ke format seragam agar Hermes bisa mengaitkannya.</p>
+        <p class="lead">Pilih satu jenis bukti yang ingin dicoba, lalu kirim. Hasilnya langsung terhubung ke langkah Analisis & keputusan.</p>
       </div>
       <div class="flowmini" aria-label="Alur kerja">
         <span class="on"><i>1</i>Kirim bukti</span><b></b><span :class="{ on: store.st.evidence.length }"><i>2</i>Hermes menganalisis</span><b></b><span :class="{ on: store.st.case.agentDone }"><i>3</i>Anda memutuskan</span>
@@ -23,6 +23,10 @@
     </section>
 
     <div class="scanbox">
+      <div v-if="tops.length" class="modepick" role="radiogroup" aria-label="Cara menganalisis">
+        <label :class="{ on: !addMode }"><input v-model="addMode" type="radio" :value="false"><b>Analisis baru</b><small>Hasilnya hanya dari bukti yang akan Anda kirim.</small></label>
+        <label :class="{ on: addMode }"><input v-model="addMode" type="radio" :value="true"><b>Tambahkan ke kasus {{ store.st.case.code }}</b><small>Digabung dengan {{ tops.length }} bukti yang sudah ada.</small></label>
+      </div>
       <div class="scanbox-h"><span class="srcic sm" v-html="cur.icon"></span><b>{{ cur.label }}</b><small class="muted">{{ src.hint }}</small></div>
 
       <!-- Unggah file -->
@@ -74,7 +78,7 @@
 
 <script setup>
 import { computed, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useCaseStore } from "@/stores/caseStore.js";
 import { LABEL, ratio, fmtSize } from "@/lib/verdict.js";
 import Gauge from "@/components/threatlens/Gauge.vue";
@@ -93,7 +97,10 @@ const PLACEHOLDER = {
   phone: "Nomor HP, satu per baris (mis. 0812-5550-0142)"
 };
 
-const store = useCaseStore(), router = useRouter();
+const store = useCaseStore(), router = useRouter(), route = useRoute();
+// Bawaan: setiap kiriman jadi analisis baru agar hasilnya sesuai bukti yang dikirim.
+const addMode = ref(!!route.query.tambah);
+const prepare = async () => { if (!addMode.value) { await store.fresh(); addMode.value = false; } };
 const tab = ref("file"), text = ref(""), busy = ref(false), over = ref(false);
 const src = computed(() => store.meta.sources.find(s => s.key === tab.value));
 const cur = computed(() => TABS.find(t => t.key === tab.value));
@@ -109,6 +116,7 @@ const rows = computed(() => {
 async function upload(files) {
   if (!files.length) return;
   busy.value = true;
+  await prepare();
   let id;
   for (const f of files) id = (await store.uploadFile(tab.value, f)) ?? id;
   busy.value = false;
@@ -119,6 +127,7 @@ const onDrop = e => { over.value = false; upload([...e.dataTransfer.files]); };
 async function sendText() {
   if (!text.value.trim()) return;
   busy.value = true;
+  await prepare();
   const id = await store.submitText(tab.value, text.value);
   busy.value = false;
   if (id) { text.value = ""; router.push(`/threatlens/analisis/${id}`); }

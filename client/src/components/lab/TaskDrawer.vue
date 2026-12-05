@@ -1,5 +1,5 @@
 <template>
-  <!-- Panel Tugas: muncul dari kanan. Daftar 13 tugas per fase + jawaban IOC. -->
+  <!-- Panel Tugas: muncul dari kanan. Daftar tugas per fase + jawaban IOC. -->
   <Transition name="tk">
     <aside v-if="tasks.open" class="tk" aria-label="Tugas">
       <header class="tk-h">

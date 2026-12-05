@@ -1,6 +1,6 @@
 // Data & utilitas tampilan Wazuh (inti). 
 import { reactive } from "vue";
-import { EVENTS, VID, DOM, IP, labNow } from "./labData.js";
+import { EVENTS, VID, DOM, IP, HASH, labNow } from "./labData.js";
 
 export const AGENTS = [
   { id: "000", name: "wazuh-manager", ip: "10.20.1.2", os: "Ubuntu 22.04.4 LTS", group: "-", status: "active" },
@@ -23,6 +23,11 @@ function mk(time, agent, rule, extra, kind) {
 const sys = (eid, ch, msg, hw) => { const o = { data: { win: { system: { eventID: String(eid), channel: ch } } }, full_log: msg }; if (hw) o.data.hwguard = hw; return o; };
 const MITRE = (id, tac, tech) => ({ mitre: { id: [id], tactic: [tac], technique: [tech] } });
 const T = s => "2026-11-23T" + s + ".000+07:00";
+/* Deteksi antivirus Tensi (dikirim ke Wazuh lewat agent, grup "malware") */
+const tensi = (name, file, act) => ({ data: { tensi: { threat: name, file, action: act, engine: "Tensi Endpoint Protection 3.2" } }, decoder: { name: "tensi" }, location: "Tensi", full_log: "Tensi: " + name + " terdeteksi pada " + file + " (tindakan: " + act + ")" });
+/* File Integrity Monitoring (syscheck) */
+const fim = (path, ev, sha) => ({ syscheck: { path, event: ev, sha256_after: sha || "", uname_after: "SLN\\bayu.f", mode: "realtime" }, decoder: { name: "syscheck_new_entry" }, location: "syscheck", full_log: "File '" + path + "' " + (ev === "added" ? "added" : "modified") });
+export const STAGE2_SHA = "7b1f0e3c9a52d4e8f6a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b";
 export const ALERTS = reactive([
   mk(T("08:00:04"), "wazuh-manager", { id: "502", level: 3, description: "Wazuh server started.", groups: ["ossec"] }, { full_log: "ossec: Manager started." }),
   mk(T("08:05:12"), "SLN-LT-0231", { id: "100210", level: 3, description: "USB HID terhubung: VID_046D&PID_C52B (ada di whitelist)", groups: ["hardware_guard", "usb"] },
@@ -30,6 +35,10 @@ export const ALERTS = reactive([
   mk(T("09:41:30"), "SOC-WS01", { id: "60106", level: 3, description: "Windows logon success.", groups: ["windows", "authentication_success"] }, sys(4624, "Security", "An account was successfully logged on. SLN\\soc.analyst Logon Type 2")),
   mk(T("10:58:40"), "SLN-LT-0231", Object.assign({ id: "92213", level: 6, description: "Dokumen Office ber-makro diunduh dari internet (Zone 3) ke folder Downloads", groups: ["sysmon", "sysmon_eid11_detections"] }, MITRE("T1566.001", "Initial Access", "Spearphishing Attachment")),
     sys(11, "Microsoft-Windows-Sysmon/Operational", EVENTS[0][3])),
+  mk(T("10:58:41"), "SLN-LT-0231", Object.assign({ id: "554", level: 7, description: "File added to the system: surat_panggilan_kejari.docm", groups: ["ossec", "syscheck", "syscheck_entry_added"] }, MITRE("T1566.001", "Initial Access", "Spearphishing Attachment")),
+    fim("c:\\users\\bayu.f\\downloads\\surat_panggilan_kejari.docm", "added", HASH)),
+  mk(T("10:58:43"), "SLN-LT-0231", Object.assign({ id: "100300", level: 12, description: "Tensi: TrojanDownloader:O97M/NusaLoader.B terdeteksi di lampiran .docm (tidak dikarantina, mode audit)", groups: ["tensi", "malware", "virus"] }, MITRE("T1204.002", "Execution", "Malicious File")),
+    tensi("TrojanDownloader:O97M/NusaLoader.B", "C:\\Users\\bayu.f\\Downloads\\surat_panggilan_kejari.docm", "audit")),
   mk(T("10:59:02"), "SLN-LT-0231", Object.assign({ id: "92058", level: 7, description: "WINWORD.EXE membuka dokumen macro-enabled (.docm)", groups: ["sysmon", "sysmon_eid1_detections"] }, MITRE("T1204.002", "Execution", "Malicious File")),
     sys(1, "Microsoft-Windows-Sysmon/Operational", EVENTS[1][3])),
   mk(T("10:59:20"), "SLN-LT-0231", { id: "60106", level: 3, description: "Windows logon success.", groups: ["windows", "authentication_success"] }, sys(4624, "Security", EVENTS[2][3])),
@@ -40,7 +49,11 @@ export const ALERTS = reactive([
   mk(T("11:02:16"), "SLN-LT-0231", Object.assign({ id: "100213", level: 8, description: "DNS query ke domain mencurigakan: " + DOM, groups: ["sysmon", "dns"] }, MITRE("T1071.004", "Command and Control", "DNS")),
     sys(22, "Microsoft-Windows-Sysmon/Operational", EVENTS[5][3]), "c2"),
   mk(T("11:02:17"), "SLN-LT-0231", Object.assign({ id: "100212", level: 10, description: "Koneksi keluar powershell.exe ke IP eksternal " + IP + ":443", groups: ["sysmon", "network", "c2"] }, MITRE("T1071.001", "Command and Control", "Web Protocols")),
-    sys(3, "Microsoft-Windows-Sysmon/Operational", EVENTS[6][3]), "c2")
+    sys(3, "Microsoft-Windows-Sysmon/Operational", EVENTS[6][3]), "c2"),
+  mk(T("11:02:19"), "SLN-LT-0231", Object.assign({ id: "554", level: 7, description: "File added to the system: stage2.ps1 (diunduh dari " + DOM + ")", groups: ["ossec", "syscheck", "syscheck_entry_added"] }, MITRE("T1105", "Command and Control", "Ingress Tool Transfer")),
+    fim("c:\\users\\bayu.f\\appdata\\local\\temp\\stage2.ps1", "added", STAGE2_SHA)),
+  mk(T("11:02:21"), "SLN-LT-0231", Object.assign({ id: "100301", level: 14, description: "Tensi: Trojan:PowerShell/NusaLoader.A aktif di memori (powershell.exe tersembunyi)", groups: ["tensi", "malware", "trojan"] }, MITRE("T1059.001", "Execution", "PowerShell")),
+    tensi("Trojan:PowerShell/NusaLoader.A", "C:\\Users\\bayu.f\\AppData\\Local\\Temp\\stage2.ps1", "audit"))
 ]);
 
 /* Alert langsung dari uji flashdisk di SOC-WS01 (dipanggil usbSim.js) */
@@ -51,15 +64,22 @@ const LIVE_RULES = {
   1121: Object.assign({ id: "92950", level: 10, description: "Defender ASR memblokir PowerShell -EncodedCommand", groups: ["windows_defender", "asr"] }, MITRE("T1059.001", "Execution", "PowerShell")),
   1: Object.assign({ id: "100211", level: 13, description: "PowerShell encoded command dengan jendela tersembunyi", groups: ["sysmon", "powershell", "badusb"] }, MITRE("T1059.001", "Execution", "PowerShell")),
   22: Object.assign({ id: "100213", level: 8, description: "DNS query ke domain mencurigakan: " + DOM, groups: ["sysmon", "dns"] }, MITRE("T1071.004", "Command and Control", "DNS")),
-  3: Object.assign({ id: "100212", level: 10, description: "Koneksi keluar powershell.exe ke IP eksternal " + IP + ":443", groups: ["sysmon", "network", "c2"] }, MITRE("T1071.001", "Command and Control", "Web Protocols"))
+  3: Object.assign({ id: "100212", level: 10, description: "Koneksi keluar powershell.exe ke IP eksternal " + IP + ":443", groups: ["sysmon", "network", "c2"] }, MITRE("T1071.001", "Command and Control", "Web Protocols")),
+  5001: Object.assign({ id: "100302", level: 12, description: "Tensi: HackTool:HID/RubberDucky terdeteksi (flashdisk mengaku keyboard)", groups: ["tensi", "malware", "badusb"] }, MITRE("T1200", "Initial Access", "Hardware Additions")),
+  5002: Object.assign({ id: "100301", level: 14, description: "Tensi: Trojan:PowerShell/NusaLoader.A aktif di memori", groups: ["tensi", "malware", "trojan"] }, MITRE("T1059.001", "Execution", "PowerShell")),
+  5003: { id: "100303", level: 5, description: "Tensi: ancaman dikarantina / dibersihkan", groups: ["tensi", "malware", "remediation"] },
+  554: Object.assign({ id: "554", level: 7, description: "File added to the system: stage2.ps1", groups: ["ossec", "syscheck", "syscheck_entry_added"] }, MITRE("T1105", "Command and Control", "Ingress Tool Transfer"))
 };
 export function wazuhPush(eid, msg, vid) {
   const r = LIVE_RULES[eid]; if (!r) return;
   const n = labNow(), p = x => String(x).padStart(2, "0"), w = new Date(n.getTime() + 7 * 3600000);
   const ts = "2026-11-23T" + p(w.getUTCHours()) + ":" + p(w.getUTCMinutes()) + ":" + p(w.getUTCSeconds()) + ".000+07:00";
   const rule = Object.assign({}, r); if (eid === 6416 && vid === VID) { rule.level = 10; rule.description = "USB HID tak dikenal terhubung: " + vid; }
-  const x = mk(ts, "SOC-WS01", rule, sys(eid, eid === 1121 ? "Microsoft-Windows-Windows Defender/Operational" : eid < 100 ? "Microsoft-Windows-Sysmon/Operational" : "Security", msg));
+  const extra = eid >= 5000 && eid < 5100 ? tensi(msg.threat, msg.file, msg.act) : eid === 554 ? fim(msg, "added", STAGE2_SHA)
+    : sys(eid, eid === 1121 ? "Microsoft-Windows-Windows Defender/Operational" : eid < 100 ? "Microsoft-Windows-Sysmon/Operational" : "Security", msg);
+  const x = mk(ts, "SOC-WS01", rule, extra);
   if (vid) x.data.hwguard = { vid_pid: vid };
+  x._live = true;
   ALERTS.push(x);
 }
 

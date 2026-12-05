@@ -25,7 +25,9 @@ export const SM_REC = [
   { name: "IR-notes.txt", sub: "23 Nov", ico: "txt", note: "Catatan IR INC-2026-1201-003\r\n- pelapor: Bayu Firmansyah\r\n- host: SLN-LT-0231\r\n" },
   { name: "Surat Panggilan Kejaksaan.eml", sub: "Zimbra Mail \xb7 23 Nov", ico: "eml", app: "mail" },
   { name: "laporan_q3.pdf", sub: "20 Nov", ico: "pdf" },
-  { name: "catatan.txt", sub: "18 Nov", ico: "txt", note: "belanja ATK, jadwal printer\r\n" }
+  { name: "catatan.txt", sub: "18 Nov", ico: "txt", note: "belanja ATK, jadwal printer\r\n" },
+  { name: "C:\\IR\\evidence", sub: "File Explorer · 23 Nov", ico: "txt", app: "explorer" },
+  { name: "Tensi · Riwayat perlindungan", sub: "Tensi · hari ini", ico: "eml", app: "tensi" }
 ];
 export const GLYPH = {
   min: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10" stroke="currentColor" stroke-width="1"/></svg>',
@@ -51,4 +53,4 @@ export const NP_MENU = {
   edit: [["undo", "Undo", "Ctrl+Z"], "-", ["cut", "Cut", "Ctrl+X"], ["copy", "Copy", "Ctrl+C"], ["paste", "Paste", "Ctrl+V"], ["del", "Delete", "Del"], "-", ["find", "Find", "Ctrl+F"], ["findnext", "Find next", "F3"], ["findprev", "Find previous", "Shift+F3"], ["replace", "Replace", "Ctrl+H"], ["goto", "Go to", "Ctrl+G"], "-", ["all", "Select all", "Ctrl+A"], ["time", "Time/Date", "F5"], "-", ["font", "Font", ""]],
   view: [["zin", "Zoom in", "Ctrl+Plus"], ["zout", "Zoom out", "Ctrl+Minus"], ["z0", "Restore default zoom", "Ctrl+0"], "-", ["sb", "Status bar", "", "sb"], ["wrap", "Word wrap", "", "wrap"]]
 };
-export const NP_NA = { newwin: 1, open: 1, saveall: 1, setup: 1, print: 1, replace: 1, goto: 1, font: 1 };
+export const NP_NA = {};

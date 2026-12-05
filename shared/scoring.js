@@ -4,6 +4,18 @@
 export const norm = i => (/^\d+\.\d+\.\d+\.\d+:\d+$/.test(i) ? i.split(":")[0] : i);
 
 /**
+ * Kesimpulan sederhana dari hasil skor: berisiko atau tidak.
+ * @returns {{key:"risk"|"watch"|"safe"|"unknown", label:string, text:string} | null}
+ */
+export function riskVerdict(r) {
+  if (!r) return null;
+  if (!r.badCount && r.unknown.length) return { key: "unknown", label: "TIDAK TERDETEKSI BERISIKO", text: "Tidak ditemukan tanda bahaya. Tetapi bukti ini belum ada di basis data ancaman, jadi tetap waspada dan tambahkan bukti lain bila ada." };
+  if (!r.badCount) return { key: "safe", label: "TIDAK BERISIKO", text: "Tidak ditemukan tanda serangan pada bukti yang diperiksa." };
+  if (r.score >= 60) return { key: "risk", label: "BERISIKO", text: "Bukti menunjukkan serangan nyata. Perlu ditangani segera." };
+  return { key: "watch", label: "PERLU DIPANTAU", text: "Ada tanda mencurigakan, tetapi belum cukup untuk disebut serangan. Pantau dan lengkapi bukti." };
+}
+
+/**
  * @param {Array<{source:string, indicator:string, result:string, severity:number, confidence:number}>} evidence
  */
 export function score(evidence) {

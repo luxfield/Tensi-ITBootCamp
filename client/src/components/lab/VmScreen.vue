@@ -17,20 +17,22 @@
     <!-- Popup peringatan ala antivirus (Windows Security). kind: bad | block -->
     <div v-if="lab.av" class="fd-av" :class="lab.av.kind">
       <div class="fd-av-h">
-        <span class="fd-av-ic" v-html="lab.av.kind === 'bad' ? '!' : '&#10003;'"></span><b>Keamanan Windows</b>
+        <span class="fd-av-ic" v-html="lab.av.kind === 'bad' ? '!' : '&#10003;'"></span><b>Tensi Endpoint Protection</b>
         <button class="fd-av-x" title="Tutup" @click="lab.av = null">&times;</button>
       </div>
       <div class="fd-av-b"><h4>{{ lab.av.title }}</h4><p>{{ lab.av.text }}</p>
         <table><tbody><tr v-for="r in lab.av.rows" :key="r[0]"><td>{{ r[0] }}</td><td>{{ r[1] }}</td></tr></tbody></table>
       </div>
-      <div class="fd-av-f"><button class="fd-av-ok" @click="lab.av = null">{{ lab.av.kind === "bad" ? "Lihat detail" : "Tutup" }}</button></div>
+      <div class="fd-av-f"><button class="fd-av-ok" @click="openTensi">{{ lab.av.kind === "bad" ? "Buka Tensi" : "Lihat di Tensi" }}</button></div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { lab } from "@/lab/labStore.js";
+import { lab, openApp } from "@/lab/labStore.js";
 import { SM_ICO, WINLOGO } from "@/lab/uiConst.js";
 import LoginScreen from "./LoginScreen.vue";
 import DesktopShell from "./DesktopShell.vue";
+
+function openTensi() { lab.av = null; if (lab.screen === "desktop") openApp("tensi", "home"); }
 </script>

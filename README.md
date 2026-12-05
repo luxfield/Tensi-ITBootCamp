@@ -20,7 +20,7 @@ npm run bahan-uji    # buat ulang file bahan uji di bahan-uji/
 npm run db:reset     # hapus semua kasus, threat intel kembali ke isi awal (shared/intel.js)
 ```
 
-Halaman: `/` = halaman pembuka (tombol Mulai), `/lab` = IR Lab / Workstation SOC-WS01 (login `SLN\soc.analyst`, password `Soc@2026!`; daftar 13 tugas di menu **Tugas**), `/threatlens` = ThreatLens (`/threatlens/kasus` untuk analisis & keputusan).
+Halaman: `/` = halaman pembuka (tombol Mulai), `/lab` = IR Lab / Workstation SOC-WS01 (login `SLN\soc.analyst`, password `Soc@2026!`; daftar tugas bertahap di menu **Tugas**), `/threatlens` = ThreatLens (`/threatlens/kasus` untuk analisis & keputusan).
 **Akses dari perangkat lain di WiFi yang sama:** server mendengarkan di semua jaringan (`HOST=0.0.0.0`). Saat dijalankan, terminal menampilkan alamat `Jaringan`, mis. `http://192.168.1.99:5173`; buka alamat itu dari HP/laptop lain. Jika tidak bisa dibuka: izinkan Node.js di Windows Firewall (muncul saat pertama kali dijalankan), dan pastikan WiFi tidak memakai *client isolation* (biasa pada WiFi tamu/publik). Untuk membatasi ke komputer ini saja, set `HOST=127.0.0.1` di `.env`.
 Database: `data/threatlens.db`. Konfigurasi opsional lewat `.env` (lihat `.env.example`): nama organisasi, LLM, Wazuh API.
 

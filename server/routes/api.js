@@ -81,6 +81,20 @@ api.post("/ai/test", async (req, res) => {
   catch (e) { res.status(502).json({ ok: false, error: e.message }); }
 });
 
+// ---------- asisten Tensi AI di IR Lab ----------
+// Klien mengirim konteks studi kasus + riwayat singkat. Bila AI belum diatur, klien memakai jawaban lokal.
+api.post("/lab/assist", async (req, res) => {
+  if (!AI.enabled()) return res.json({ mode: "local" });
+  const b = req.body || {};
+  const system = String(b.context || "").slice(0, 4000);
+  const messages = (Array.isArray(b.messages) ? b.messages : []).slice(-8)
+    .filter(m => m && (m.role === "user" || m.role === "assistant"))
+    .map(m => ({ role: m.role, content: String(m.content || "").slice(0, 2000) }));
+  if (!messages.length || messages[messages.length - 1].role !== "user") return res.status(400).json({ error: "Pertanyaan kosong" });
+  try { res.json({ mode: "llm", model: AI.aiLabel(), answer: await AI.chat(system, messages) }); }
+  catch (e) { res.json({ mode: "local", error: e.message }); }
+});
+
 // ---------- error ----------
 api.use((req, res) => res.status(404).json({ error: "Endpoint tidak ditemukan" }));
 api.use((err, req, res, next) => {

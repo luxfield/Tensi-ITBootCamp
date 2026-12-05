@@ -4,6 +4,7 @@ import { ref, computed } from "vue";
 import { api, downloadFile } from "@/lib/api.js";
 import { notify, withProgress } from "@/lib/notify.js";
 import { LABEL } from "@/lib/verdict.js";
+import { riskVerdict } from "@shared/scoring.js";
 
 const KEY = "tl_case_id";
 
@@ -54,6 +55,15 @@ export const useCaseStore = defineStore("case", () => {
     return true;
   });
 
+  /** Mulai kasus baru bila kasus aktif sudah berisi bukti, supaya hasil analisis hanya dari bukti yang baru dikirim. */
+  async function fresh() {
+    if (st.value.artifacts.length) { setState(await api.post("/cases")); await refreshList(); }
+  }
+  /** Beri judul otomatis dari nama bukti pertama. */
+  async function autoTitle(name) {
+    if (!st.value.case.title && name) setState(await api.patch(`/cases/${caseId.value}`, { title: "Analisis " + name }));
+  }
+
   const SCAN = ["Mengunggah & menghitung hash", "Mengenali jenis berkas", "Menjalankan aturan deteksi", "Mencocokkan threat intel", "Menyusun hasil"];
   /** Kirim bukti dengan progres, lalu tampilkan modal hasilnya. */
   async function scan(fn) {
@@ -61,9 +71,11 @@ export const useCaseStore = defineStore("case", () => {
     if (id != null) {
       const a = st.value.artifacts.find(x => x.id === id);
       const v = a?.verdict || "unknown";
+      await guard(() => autoTitle(a?.name));
       notify(v === "malicious" || v === "suspicious" ? "warn" : "ok",
-        v === "malicious" ? "Ancaman ditemukan!" : v === "suspicious" ? "Bukti mencurigakan" : "Bukti berhasil diperiksa",
-        (a ? a.name + " → " : "") + LABEL[v] + ". " + (v === "unknown" ? "Tidak terdeteksi bukan berarti aman; tambahkan bukti lain." : "Hasil lengkap ada di halaman laporan analisis."));
+        v === "malicious" ? "Berisiko: ancaman ditemukan" : v === "suspicious" ? "Perlu dipantau: bukti mencurigakan" : v === "benign" ? "Tidak berisiko" : "Belum dapat disimpulkan",
+        (a ? a.name + " → " : "") + LABEL[v] + ". " + (v === "unknown" ? "Sistem tidak mengenali bukti ini. Tidak terdeteksi bukan berarti aman." : v === "benign" ? "Tidak ditemukan tanda serangan." : "Detailnya ada di halaman hasil analisis."),
+        { label: "Lanjut ke analisis & keputusan", run: () => location.assign("/threatlens/kasus?run=1") });
     }
     return id;
   }
@@ -72,6 +84,8 @@ export const useCaseStore = defineStore("case", () => {
     meta, st, cases, error, caseId, sourceTitle,
     init, refresh, refreshList, newCase, openCase,
     /** Unggah file ke satu sumber bukti (dianalisis di server). @returns id artefak baru */
+    fresh: () => guard(fresh),
+    riskVerdict: computed(() => riskVerdict(st.value?.risk)),
     uploadFile: (source, file) => scan(async () => newId(await api.upload(`/cases/${caseId.value}/artifacts/upload?source=${source}`, file))),
     /** Kirim teks (pesan / daftar IOC / nomor HP). @returns id artefak baru */
     submitText: (source, text) => scan(async () => newId(await api.post(`/cases/${caseId.value}/artifacts`, { source, text }))),

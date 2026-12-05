@@ -10,7 +10,7 @@ const APP_PROC = {
   tl: ["msedge.exe", '"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --app=https://threatlens.soc.samudra-logistik.example'],
   notes: ["notepad.exe", '"C:\\Windows\\system32\\notepad.exe"'],
   ps: ["powershell.exe", '"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"'],
-  usbguard: ["UsbGuard.exe", '"C:\\Program Files\\SLN\\UsbGuard\\UsbGuard.exe"']
+  tensi: ["TensiUI.exe", '"C:\\Program Files\\Tensi\\TensiUI.exe"']
 };
 
 export const sb = reactive({

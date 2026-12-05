@@ -67,7 +67,7 @@ const STEPS = [
     art: STICK(6, 23) + '<path d="M52 30h12" stroke="#9aa6bb" stroke-width="2"/><path d="M60 25l6 5-6 5" fill="none" stroke="#9aa6bb" stroke-width="2"/>' + KEYS(70, 17) + '<text x="98" y="56" font-size="7" text-anchor="middle" fill="#ffb547" font-family="sans-serif">"Saya keyboard"</text>',
     what: `Di dalamnya bukan memori, melainkan chip kecil (di sini Arduino ${VID}) yang mengaku sebagai keyboard. Windows selalu memercayai keyboard tanpa bertanya, dan antivirus tidak memeriksa ketikan karena tidak ada file yang dipindai.`,
     like: "Seperti penyusup yang memakai seragam petugas: satpam membiarkannya masuk karena seragamnya terlihat resmi.",
-    stop: "Pasang daftar perangkat yang diizinkan (whitelist). USB yang tidak terdaftar ditolak sejak awal. Aktifkan di aplikasi USB Guard.",
+    stop: "Pasang daftar perangkat yang diizinkan (whitelist). USB yang tidak terdaftar ditolak sejak awal. Aktifkan di Tensi, tab Kontrol USB.",
     mitre: "T1200 · HID", detect: "Kernel-PnP / Security 6416 kelas Keyboard dari VID tak dikenal; 6423 jika diblokir kebijakan."
   },
   {
@@ -76,8 +76,8 @@ const STEPS = [
     art: KEYS(6, 20, true) + '<path d="M70 12l-8 18h8l-6 18 16-24h-9l7-12z" fill="#ffb547"/><text x="98" y="26" font-size="8" text-anchor="middle" fill="#e8edf6" font-family="sans-serif" font-weight="700">1000</text><text x="98" y="36" font-size="6.5" text-anchor="middle" fill="#9aa6bb" font-family="sans-serif">huruf/detik</text>',
     what: "Begitu dianggap keyboard, alat ini menjalankan skrip yang sudah diprogram: membuka kotak Run (Win+R), mengetik perintah, lalu menekan ENTER. Semuanya selesai dalam 1–2 detik, sebelum korban sempat sadar. Jika layar terkunci, ketikannya masuk ke kolom password dan gagal.",
     like: "Seperti ada orang tak terlihat yang meminjam keyboard Anda sedetik untuk mengetik perintah jahat.",
-    stop: "Aktifkan \"cek kecepatan ketik\" di USB Guard: keyboard baru yang mengetik tidak wajar (lebih dari 30 huruf/detik) langsung dimatikan. Kunci layar (Win+L) saat meninggalkan meja juga membantu.",
-    mitre: "T1059 · T1056", detect: "USB Guard 4101: kecepatan ketik tak wajar dari perangkat HID baru.",
+    stop: "Aktifkan \"cek kecepatan ketik\" di Tensi (tab Kontrol USB): keyboard baru yang mengetik tidak wajar (lebih dari 30 huruf/detik) langsung dimatikan. Kunci layar (Win+L) saat meninggalkan meja juga membantu.",
+    mitre: "T1059 · T1056", detect: "Tensi 4101: kecepatan ketik tak wajar dari perangkat HID baru.",
     code: "DELAY 500\nGUI r\nDELAY 200\nSTRING powershell -nop -w hidden -enc JABjAD0ATgBl...\nENTER"
   },
   {
@@ -128,7 +128,7 @@ const summary = computed(() => {
   const d = sb.duck;
   if (!d.stage) return { cls: "", title: "Bagaimana flashdisk bisa meretas komputer?", text: "Ikuti 5 langkah di bawah, atau colokkan flashdisk \"DATA GAJI 2026\" untuk melihatnya terjadi langsung." };
   if (d.blockedAt) return { cls: "good", title: `Serangan dihentikan di langkah ${d.blockedAt}`, text: `oleh ${d.by}.` };
-  if (d.stage >= 5) return { cls: "bad", title: "Serangan berhasil sampai akhir", text: "Komputer sudah dikuasai penyerang. Aktifkan pelindung di USB Guard lalu coba lagi." };
+  if (d.stage >= 5) return { cls: "bad", title: "Serangan berhasil sampai akhir", text: "Komputer sudah dikuasai penyerang. Aktifkan pelindung di Tensi (tab Kontrol USB) lalu coba lagi." };
   return { cls: "warn", title: `Sedang berlangsung: langkah ${d.stage}`, text: STEPS[d.stage - 1].title + "…" };
 });
 </script>
