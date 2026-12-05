@@ -34,7 +34,7 @@ const reportMeta = st => {
     unit: e.ORG_UNIT || "Unit Respons Insiden Siber",
     address: e.ORG_ADDRESS || "Security Operations Center (SOC)",
     city: e.ORG_CITY || "",
-    ai: aiLabel(), now: nowTs()
+    now: nowTs()
   };
 };
 export const reportPdf = st => officialReportPdf(st, reportMeta(st));

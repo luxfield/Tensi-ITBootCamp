@@ -179,8 +179,8 @@ export function enrich(caseId) {
   }
   const osint = [], phone = [];
   for (const x of [...todo.values()].slice(0, 60)) (x.type === "phone" ? phone : osint).push(intelFinding(x.type, x.value));
-  if (osint.length) store(c, "osint", pseudo(`Pengecekan otomatis (${osint.length} alamat)`, "ioc-list", "Dicek otomatis oleh AI", osint, { input: osint.map(f => f.indicator) }), "AI");
-  if (phone.length) store(c, "phone", pseudo(`Pengecekan otomatis (${phone.length} nomor)`, "phone-list", "Dicek otomatis oleh AI", phone, { input: phone.map(f => f.indicator) }), "AI");
+  if (osint.length) store(c, "osint", pseudo(`Pengecekan otomatis (${osint.length} alamat)`, "ioc-list", "Dicek otomatis oleh sistem", osint, { input: osint.map(f => f.indicator) }), "AI");
+  if (phone.length) store(c, "phone", pseudo(`Pengecekan otomatis (${phone.length} nomor)`, "phone-list", "Dicek otomatis oleh sistem", phone, { input: phone.map(f => f.indicator) }), "AI");
   return [...osint.map(f => ({ tool: "osint_lookup", ...f })), ...phone.map(f => ({ tool: "phone_check", ...f }))];
 }
 

@@ -174,7 +174,7 @@ export function reportBrief(st, meta) {
       : vk === "unknown" ? ["Meminta tim melengkapi bukti sebelum kasus ditutup."] : ["Tidak ada keputusan khusus yang diperlukan. Kasus dapat ditutup."])
   ];
   const pending = st.responses.filter(x => !st.decisions[x.id]).length;
-  const rec = !r ? ["Jalankan analisis AI sebelum laporan ini dipakai sebagai dasar keputusan."]
+  const rec = !r ? ["Selesaikan analisis sebelum laporan ini dipakai sebagai dasar keputusan."]
     : vk === "risk" ? [
       "Putuskan perangkat yang terdampak dari jaringan sampai pembersihan selesai.",
       "Blokir domain, alamat IP, dan hash berbahaya di firewall, proxy, server email, dan antivirus.",
@@ -347,7 +347,7 @@ export function officialReportPdf(st, meta) {
     ["Tanggal laporan", tanggalJam(meta.now)],
     ["Unit pelaksana", `${meta.unit}, ${meta.org}`],
     ["Analis pemeriksa", c.approver || "(belum diisi)"],
-    ["Alat bantu analisis", `Adhyaksa ThreatLens dengan AI (${meta.ai})`],
+    ["Alat bantu analisis", "Adhyaksa ThreatLens"],
     ["Klasifikasi", "RAHASIA, hanya untuk keperluan dinas"]
   ]);
 
@@ -375,7 +375,7 @@ export function officialReportPdf(st, meta) {
   table([{ h: "No", w: 24 }, { h: "Nama berkas / indikator", w: 215 }, { h: "Jenis", w: 104 }, { h: "Ukuran", w: 56 }, { h: "Hasil", w: 84 }],
     st.artifacts.map((a, i) => [String(i + 1),
       a.kind.endsWith("-list") ? [{ t: (a.parentId ? "-> " : "") + a.name, f: "B" }] : [{ t: (a.parentId ? "-> " : "") + a.name, f: "B" }, { t: "SHA256 " + a.sha256, f: "M", size: 6.4, color: MUTED }],
-      a.kindLabel, a.kind.endsWith("-list") ? "-" : a.size.toLocaleString("id-ID") + " B", resCell(a.verdict)]));
+      a.kindLabel.replace(/ oleh (AI|Hermes)$/, " oleh sistem"), a.kind.endsWith("-list") ? "-" : a.size.toLocaleString("id-ID") + " B", resCell(a.verdict)]));
 
   section("V", "Lampiran B - Rincian temuan");
   para("Semua hal yang ditemukan saat pemeriksaan, diurutkan dari yang paling berbahaya.", { size: 8.5, color: MUTED });
@@ -407,7 +407,7 @@ export function officialReportPdf(st, meta) {
 
   section("IX", "Kesimpulan dan rekomendasi");
   para(r ? `Berdasarkan ${evidence.length} temuan dari ${st.artifacts.length} barang bukti, kesimpulannya ${rv.label} (skor ${r.score} dari 100). ${rv.text} Kesimpulan akhir petugas: ${finalV}.`
-    : "Analisis AI belum dijalankan, sehingga belum ada kesimpulan risiko.");
+    : "Analisis belum dijalankan, sehingga belum ada kesimpulan risiko.");
   if (c.note) para("Catatan petugas: " + c.note, { f: "I" });
   const rec = B.rec;
   d.ensure(30 + rec.reduce((a, t) => a + wrap(t, "R", 9.5, CW - 22).length * 13.5 + 2, 0));
@@ -416,7 +416,7 @@ export function officialReportPdf(st, meta) {
 
   section("X", "Lampiran F - Catatan kegiatan");
   para("Semua kegiatan selama investigasi tercatat otomatis dan tidak bisa diubah.", { size: 8.5, color: MUTED });
-  table([{ h: "Waktu", w: 92 }, { h: "Pelaku", w: 86 }, { h: "Kegiatan", w: 305 }], st.audit.map(a => [a.at, a.actor, a.message]), { size: 7.4 });
+  table([{ h: "Waktu", w: 92 }, { h: "Pelaku", w: 86 }, { h: "Kegiatan", w: 305 }], st.audit.map(a => [a.at, /^(ai|hermes)$/i.test(a.actor) ? "sistem" : a.actor, a.message.replace(/oleh (AI|Hermes)\b/g, "oleh sistem")]), { size: 7.4 });
 
   // ---- penutup & tanda tangan ----
   d.ensure(170);
@@ -436,7 +436,7 @@ export function officialReportPdf(st, meta) {
   } else d.text(xR, sy, "(...................................................)");
   d.text(xR, sy - 13, "NIP. ...........................................", { color: MUTED });
   d.y = sy - 34;
-  para(`Laporan disusun dari hasil analisis AI (${meta.ai}) yang telah ditinjau petugas. Keasliannya dapat dicek dengan nomor kasus ${c.code} di Adhyaksa ThreatLens.`, { f: "I", size: 7.5, color: MUTED, justify: false });
+  para(`Laporan ini telah ditinjau petugas. Keasliannya dapat dicek dengan nomor kasus ${c.code} di Adhyaksa ThreatLens.`, { f: "I", size: 7.5, color: MUTED, justify: false });
 
   // ---- footer + watermark di setiap halaman ----
   const total = d.pages.length;
